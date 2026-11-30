@@ -2205,6 +2205,10 @@ None.
 
 ## 6. Changelog
 
+### Notes — the website in Soft glass is live
+- 0.92.0 and 0.92.1 (on dev 2026-11-30) went live on 2026-11-30 (release #260), every check green, no flaky test.
+  Notes only.
+
 ### 0.92.1 — Rate the stack: the owner's own list of photos
 
 - The owner gave a list of products from his live account to pick Rate the stack's photos from. The five cards are
