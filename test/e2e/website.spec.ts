@@ -10,7 +10,7 @@ import { contrastFailures, textBoxes } from './helpers';
 // and refused: the site must load nothing from anywhere else.
 const SITE = 'https://site.test';
 const DIR = join(process.cwd(), 'site/public');
-const APP = 'https://green-tracker.green-tracker.workers.dev';
+const APP = 'https://app.greentracker.app';
 const TYPES: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.vtt': 'text/vtt', '.webp': 'image/webp' };
 const headers = Object.fromEntries(
   readFileSync(join(DIR, '_headers'), 'utf8').split('\n').filter((l) => /^\s+\S+:/.test(l)).map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }),

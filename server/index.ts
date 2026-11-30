@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv } from './env';
 import { loadSession } from './lib/session';
+import { siteOf } from './lib/site';
 import { PHOTO_LIMIT_TEXT } from '../shared/domain/trust';
 import { auth } from './routes/auth';
 import { account } from './routes/account';
@@ -35,9 +36,10 @@ app.use('*', async (c, next) => {
   c.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
 });
 
-// Cross-site request forgery: every state-changing request must come from the app's own origin.
+// Cross-site request forgery: every state-changing request must come from the app's own origin (D102: the address
+// it was sent to, the new one or, while people move, the old one).
 app.use('*', async (c, next) => {
-  if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.req.header('origin') !== c.env.ORIGIN) {
+  if (c.req.method !== 'GET' && c.req.method !== 'HEAD' && c.req.header('origin') !== siteOf(c).origin) {
     return c.json({ error: 'bad_origin', message: 'This request didn’t come from Green Tracker.' }, 403);
   }
   await next();

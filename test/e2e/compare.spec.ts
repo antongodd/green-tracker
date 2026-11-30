@@ -70,7 +70,7 @@ test('Invite a friend: on the empty Feed and on People, the share sheet with you
   expect((await new AxeBuilder({ page: me }).analyze()).violations).toEqual([]);
   await shot(me, 'compare-01-invite-feed');
   await me.getByRole('button', { name: 'Invite a friend' }).click();
-  await expect.poll(() => me.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ text: `Follow me on Green Tracker: @${meName}`, url: 'https://green-tracker-site.green-tracker.workers.dev' }]);
+  await expect.poll(() => me.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ text: `Follow me on Green Tracker: @${meName}`, url: 'https://greentracker.app' }]);
   await me.getByRole('link', { name: 'People', exact: true }).click();
   await expect(me).toHaveURL(/\/people$/);
   await me.getByRole('button', { name: 'Invite a friend' }).click();

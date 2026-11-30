@@ -2558,6 +2558,11 @@ table.vs-both td.win { color: var(--accent-bright); }
 }
 @keyframes inst-nudge { 50% { transform: translateY(-5px); } }
 
+/* ---------- We've moved (D102): what the old address shows, on the Home Screen screen's pieces (D96). ---------- */
+.moved-address { display: grid; gap: 10px; }
+.moved-password { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--divider); }
+.moved-password .lead.small b { color: var(--text); }
+
 /* ---------- Getting started (D97): the welcome screen, the list on the Leaderboard (open, one line), each
    screen's own step, and the first-visit hints. Tokens only, so every Look and the light tone colour it. ---------- */
 /* The list sits at the top of the screen, where a Look's lights are brightest: glass over a darker pane (like the

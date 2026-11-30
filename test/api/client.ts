@@ -18,11 +18,13 @@ export class Browser {
   constructor(
     public ip = `10.${blockA}.${blockB + Math.floor(++ipCounter / 250)}.${ipCounter % 250}`,
     public base = inject('apiBase'),
+    /** The Origin header a request from the app's page sends (D102: the old address sends its own). */
+    public origin = ORIGIN,
   ) {}
 
   async req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
     const h: Record<string, string> = { 'cf-connecting-ip': this.ip, ...headers };
-    if (method !== 'GET' && !('origin' in headers)) h.origin = ORIGIN;
+    if (method !== 'GET' && !('origin' in headers)) h.origin = this.origin;
     if (body !== undefined) h['content-type'] = 'application/json';
     if (this.cookies.size) h.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
     const res = await fetch(this.base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -41,7 +43,7 @@ export class Browser {
     const form = new FormData();
     // Bytes are files; a string is a plain form field (e.g. cutout=1).
     for (const [k, v] of Object.entries(parts)) typeof v === 'string' ? form.append(k, v) : form.append(k, new Blob([v as BlobPart], { type: 'image/jpeg' }), `${k}.jpg`);
-    const headers: Record<string, string> = { 'cf-connecting-ip': this.ip, origin: 'http://localhost' };
+    const headers: Record<string, string> = { 'cf-connecting-ip': this.ip, origin: this.origin };
     if (this.cookies.size) headers.cookie = [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
     const res = await fetch(this.base + path, { method: 'POST', headers, body: form });
     return { status: res.status, json: (await res.json()) as any };

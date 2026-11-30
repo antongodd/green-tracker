@@ -29,6 +29,13 @@ testHooks.post('/age-sessions', async (c) => {
   return c.json({ ok: true });
 });
 
+/** D102: makes an account's passkeys ones from before D102 (no rp_id), as every passkey was when 0025 ran. */
+testHooks.post('/legacy-passkeys', async (c) => {
+  const username = str(await jsonBody(c), 'username');
+  await c.env.DB.prepare('UPDATE passkeys SET rp_id = NULL WHERE user_id = (SELECT id FROM users WHERE username_lower = ?1)').bind(usernameKey(username)).run();
+  return c.json({ ok: true });
+});
+
 /** D84: turns an account back into one from before the 18+ tick, as every account was when 0021 ran. */
 testHooks.post('/not-adult', async (c) => {
   const username = str(await jsonBody(c), 'username');

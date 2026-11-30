@@ -49,7 +49,7 @@ const AddIcon = () => (
 );
 const Key = ({ children }: { children: ComponentChildren }) => <span class="inst-key">{children}</span>;
 
-function Step({ n, title, children }: { n: number; title: ComponentChildren; children?: ComponentChildren }) {
+export function Step({ n, title, children }: { n: number; title: ComponentChildren; children?: ComponentChildren }) {
   return (
     <li>
       <span class="inst-n" aria-hidden="true">

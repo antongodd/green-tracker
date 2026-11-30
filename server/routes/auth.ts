@@ -23,6 +23,7 @@ import { loadAppearance } from '../lib/appearance';
 import { loadMainCurrency } from '../lib/money';
 import { FEED_NEW_SQL } from './posts';
 import { parseTransports, saveChallenge, takeChallenge } from '../lib/webauthn';
+import { legacyRpID, movedTo, passkeyHereSql, siteOf } from '../lib/site';
 
 export const auth = new Hono<AppEnv>();
 
@@ -56,17 +57,19 @@ export function checkPassword(password: string): void {
 auth.get('/me', async (c) => {
   const user = c.var.user;
   const site = c.env.SITE === 'dev' ? 'dev' : 'live'; // D47
-  if (!user) return c.json({ user: null, site });
+  // D102: on the old address once the move's second step is on, where the app is now (it shows We've moved).
+  const moved = movedTo(c);
+  if (!user) return c.json({ user: null, site, ...(moved && { movedTo: moved }) });
   // D83: a device signed in before D83 is remembered the first time the app opens on it.
   if (noDeviceCookie(c)) await rememberDevice(c, user.id);
   const counts = await c.env.DB.prepare(
-    `SELECT (SELECT COUNT(*) FROM passkeys WHERE user_id = ?1) AS passkeys,
+    `SELECT (SELECT COUNT(*) FROM passkeys p WHERE user_id = ?1 AND ${passkeyHereSql('p', 2, 3)}) AS passkeys,
             (SELECT email FROM users WHERE id = ?1) AS email,
             (SELECT COUNT(*) FROM follows WHERE followed_id = ?1 AND status = 'pending') AS requests,
             (SELECT feed_seen_at FROM users WHERE id = ?1) AS seen,
             (SELECT COUNT(*) FROM photos WHERE user_id = ?1) + (SELECT COUNT(*) FROM post_photos WHERE user_id = ?1) AS photos`,
   )
-    .bind(user.id)
+    .bind(user.id, siteOf(c).rpID, legacyRpID(c))
     .first<{ passkeys: number; email: string | null; requests: number; seen: number | null; photos: number }>();
   // D77: the Feed's dot: something new since you last opened it.
   const feed = await c.env.DB.prepare(FEED_NEW_SQL).bind(user.id, counts?.seen ?? 0).first<{ new: number }>();
@@ -96,6 +99,7 @@ auth.get('/me', async (c) => {
     // D97: Getting started, for an account that has it (null: one from before it that never asked).
     tour: await loadTour(c.env.DB, user.id),
     site,
+    ...(moved && { movedTo: moved }),
   });
 });
 
@@ -179,7 +183,7 @@ auth.post('/signin', async (c) => {
 
 auth.post('/signin/options', async (c) => {
   await hit(c, LIMITS.signin, await clientKey(c));
-  const options = await generateAuthenticationOptions({ rpID: c.env.RP_ID, userVerification: 'required', allowCredentials: [] });
+  const options = await generateAuthenticationOptions({ rpID: siteOf(c).rpID, userVerification: 'required', allowCredentials: [] });
   const challengeId = await saveChallenge(c, 'authenticate', options.challenge);
   return c.json({ challengeId, options });
 });
@@ -199,8 +203,8 @@ auth.post('/signin/verify', async (c) => {
   const verification = await verifyAuthenticationResponse({
     response,
     expectedChallenge: challenge.challenge,
-    expectedOrigin: c.env.ORIGIN,
-    expectedRPID: c.env.RP_ID,
+    expectedOrigin: siteOf(c).origin,
+    expectedRPID: siteOf(c).rpID,
     credential: {
       id: passkey.id,
       publicKey: new Uint8Array(passkey.public_key),

@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| Service | Green Tracker, https://green-tracker.green-tracker.workers.dev (the app) and https://green-tracker-site.green-tracker.workers.dev (the website, which has no user content) |
+| Service | Green Tracker, https://app.greentracker.app (the app; its old address https://green-tracker.green-tracker.workers.dev only shows where it has moved) and https://greentracker.app (the website, which has no user content). The address changed on 2026-11-30 (D102); what people can share and who sees it did not |
 | Kind of service | User-to-user (people share posts, photos and comments with each other). Not a search service. Not a pornography service. |
 | Provider | Anton ✍️ (full name), running it alone, as a free hobby app, in the UK |
 | Person responsible for these duties | Anton ✍️ (full name). Ofcom's Codes ask every service to name one person accountable for the illegal content, reporting and complaints duties 🔎 |

@@ -86,6 +86,8 @@ export interface Me {
   tour?: Tour | null;
   /** D47: which site this is. The dev site shows an orange DEV label. */
   site?: 'dev' | 'live';
+  /** D102: on the old address once the move's second step is on, where the app is now (it shows We've moved). */
+  movedTo?: string;
 }
 
 export interface Passkey {
