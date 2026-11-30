@@ -482,7 +482,7 @@ file. The "Green Tracker to-do list" conversation answers Anton's questions abou
 - **Live:** 0.91.0 (2026-11-30): Our own address, greentracker.app (item 42, D102), step 1 of 2: the app at
   app.greentracker.app and the website at greentracker.app; the old addresses still work as before. Step 2 (`MOVED`
   "1" in both configs: the old app address shows We've moved, the old website address sends people on) waits for Anton.
-- **Dev:** the same as live.
+- **Dev:** 0.91.1, step 2 of our own address (the old address shows We've moved), going straight on to live.
 
 ### The to-do list: GT Ideas
 
