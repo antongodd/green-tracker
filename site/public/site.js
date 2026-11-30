@@ -1,6 +1,5 @@
 // Green Tracker's website (D63): blocks arriving as they scroll into view, the bar at the top, and (D86) the
-// things you can play with: the phone you can pick up, the scroll story, the Looks, Rate the stack and the install
-// sheet. The page reads the same without this file; Reduce Motion makes everything jump straight to where it ends.
+// things you can play with: the Looks, Rate the stack and the install sheet (D103: the scroll story went). The page reads the same without this file; Reduce Motion makes everything jump straight to where it ends.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Safari only shows :active (the press-in on buttons) on a page that listens for touches.
@@ -44,7 +43,7 @@
     const mix = (a, b) => Math.round(a + (b - a) * t);
     return `rgb(${mix(240, 120)}, ${mix(169, 230)}, ${mix(59, 150)})`;
   };
-  const verdicts = [[9.5, 'Top shelf. Holo unlocked.'], [9, 'Fire.'], [8, 'Now we’re talking.'], [6, 'Not bad. Not fire.'], [0, 'Mids. Straight to the bottom.']];
+  const verdicts = [[9.5, 'Top shelf.'], [9, 'Fire.'], [8, 'Now we’re talking.'], [6, 'Not bad. Not fire.'], [0, 'Mids. Straight to the bottom.']];
   const verdictOf = (s) => verdicts.find(([min]) => s >= min)[1];
 
   if ('IntersectionObserver' in window) {
@@ -70,59 +69,27 @@
       edge();
       if (ctas) new IntersectionObserver(([e]) => nav.classList.toggle('join', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(ctas);
     }
-
-    // D86: the scroll story. Whichever feature's words cross the middle of the screen, the phone shows its screen.
-    const story = document.querySelector('.story');
-    if (story) {
-      const screens = story.querySelectorAll('.s'), dots = story.querySelectorAll('.sdots i');
-      const show = (n) => { screens.forEach((s, i) => s.classList.toggle('on', i === n)); dots.forEach((d, i) => d.classList.toggle('on', i === n)); story.dataset.on = String(n); };
-      const middle = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) show(Number(e.target.dataset.screen)); }, { rootMargin: '-45% 0px -45% 0px' });
-      for (const f of story.querySelectorAll('.feat')) middle.observe(f);
-      story.dataset.on = '0';
-    }
   }
 
-  // ---- D86: Make it yours ----
-  // Swipe the row of Looks (it snaps to the nearest) or tap one: the page's lights slowly take its colours and the
-  // little phone shows it. A light Look shows on the little phone only; the page stays dark (no flash of white).
+  // ---- Eleven Looks (D86; D103: a row of dots) ----
+  // Tap a dot: its name and a line about it show, and the card's soft glow slowly takes that Look's colours. The
+  // page itself keeps its own colours.
   const LOOKS = {
-    aurora: ['#58e08c', '#40c4c4', '#8b7bff'], neon: ['#b06bff', '#ff5ab4', '#3fdcf0'],
-    forest: ['#3fa866', '#2f8a5a', '#7fc896'], sakura: ['#f58cba', '#ff9fc8', '#b48cff'], fireflies: ['#b6e85a', '#2f9a72', '#d4f78a'],
-    deepsea: ['#3fd6c4', '#2a7fd6', '#5fe0d0'], frost: ['#7cc8f0', '#9fd6ff', '#8ea8ff'], nebula: ['#a99bff', '#ff8ad8', '#5a7bff'],
-    outrun: ['#3fdcf0', '#ff4fd8', '#8b4fff'], lava: ['#ff9a40', '#ff5a6e', '#ffc04d'],
-    daysky: ['#6fb4f0', '#ffc080', '#8fc8ff'],
+    aurora: ['#58e08c', '#8b7bff'], forest: ['#3fa866', '#7fc896'], deepsea: ['#3fd6c4', '#2a7fd6'], fireflies: ['#b6e85a', '#2f9a72'],
+    frost: ['#7cc8f0', '#8ea8ff'], lava: ['#ff9a40', '#ff5a6e'], nebula: ['#a99bff', '#ff8ad8'], neon: ['#b06bff', '#3fdcf0'],
+    outrun: ['#3fdcf0', '#ff4fd8'], sakura: ['#f58cba', '#b48cff'], daysky: ['#6fb4f0', '#ffc080'],
   };
-  const LIGHT = { daysky: ['#eef3fa', '#ffffff', '#10223a', '#2a6fc0'] };
-  const row = document.querySelector('.looks'), about = document.getElementById('look-about'), pmini = document.querySelector('.pmini');
-  if (row && about) {
-    const buttons = [...row.querySelectorAll('.lk')];
-    let current = 'aurora', raf = 0;
-    const choose = (b) => {
-      const key = b.dataset.look;
-      if (key === current) return;
-      current = key;
+  const lookcard = document.getElementById('lookcard'), about = document.getElementById('look-about');
+  if (lookcard && about) {
+    const buttons = [...lookcard.querySelectorAll('.lk')];
+    for (const b of buttons) b.addEventListener('click', () => {
       for (const x of buttons) x.setAttribute('aria-pressed', String(x === b));
-      const [a, c, d] = LOOKS[key], root = document.documentElement.style;
-      root.setProperty('--lt1', a); root.setProperty('--lt2', c); root.setProperty('--lt3', d);
-      const light = LIGHT[key];
-      if (pmini) for (const [k, i] of [['--pm-bg', 0], ['--pm-card', 1], ['--pm-text', 2], ['--pm-score', 3]]) light ? pmini.style.setProperty(k, light[i]) : pmini.style.removeProperty(k);
+      const [one, two] = LOOKS[b.dataset.look];
+      lookcard.style.setProperty('--lt1', one); lookcard.style.setProperty('--lt2', two);
       about.textContent = '';
       const name = document.createElement('b'); name.textContent = b.querySelector('.lkn').textContent;
       about.append(name, `: ${b.dataset.about.charAt(0).toLowerCase()}${b.dataset.about.slice(1)}.`);
-      document.documentElement.dataset.sitelook = key;
-    };
-    const nearest = () => {
-      const mid = row.scrollLeft + row.clientWidth / 2;
-      let best = buttons[0], gap = Infinity;
-      for (const b of buttons) { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < gap) { gap = d; best = b; } }
-      return best;
-    };
-    let tapped = 0;
-    row.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (Date.now() - tapped > 700) choose(nearest()); }); }, { passive: true });
-    for (const b of buttons) b.addEventListener('click', () => {
-      tapped = Date.now();
-      choose(b);
-      row.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - row.clientWidth / 2, behavior: still ? 'auto' : 'smooth' });
+      lookcard.dataset.look = b.dataset.look;
     });
   }
 
@@ -352,7 +319,7 @@
     });
   }
   // ---- Soft light (D101, as in the app: shared/domain/touch.ts has the same numbers) ----
-  // A soft glow where a finger presses, or following a mouse that moves over things; the story's cards lean a little
+  // A soft glow where a finger presses, or following a mouse that moves over things; the tiles lean a little
   // towards it (4 degrees at the edge for a finger, 2 for a mouse). Reduce Motion keeps the glow, without the lean.
   const LIT = '.btn, .foot-links a, .feat, .promises li, .step';
   const LEANS = '.feat';
