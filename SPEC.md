@@ -2183,6 +2183,12 @@ None.
 
 ## 6. Changelog
 
+### Notes — Our own address is live (step 1 of 2)
+- 0.91.0 (on dev 2026-11-30) went live on 2026-11-30 (release #252). The deploy and both app addresses passed; the
+  first two runs' last checks failed only because GitHub's machines couldn't yet find the brand-new domain, while the
+  owner could open both on his iPhone and laptop. Step 2 (the old app address shows We've moved) waits for the owner.
+  Notes only.
+
 ### 0.91.0 — Our own address: greentracker.app (D102)
 
 - The app is at **app.greentracker.app** and the website at **greentracker.app** (GT Ideas #42, the owner's pick A of
