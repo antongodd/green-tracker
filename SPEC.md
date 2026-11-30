@@ -2183,6 +2183,10 @@ None.
 
 ## 6. Changelog
 
+### Notes — Our own address is live (both steps)
+- 0.91.1 (on dev 2026-11-30) went live on 2026-11-30 (release #255), every check green, the website's included. Notes
+  only.
+
 ### 0.91.1 — Our own address, step 2: the old address shows We've moved (D102)
 
 - The old app address (green-tracker.green-tracker.workers.dev) now shows **We've moved** every time it's opened:
