@@ -2205,6 +2205,14 @@ None.
 
 ## 6. Changelog
 
+### 0.92.1 — Rate the stack: the owner's own list of photos
+
+- The owner gave a list of products from his live account to pick Rate the stack's photos from. The five cards are
+  now Fruit Gushers (on top), Monster Cookies, Zangria, Peanut Butter and Orange Diesel, each with its real type and
+  strain type. Three new cut-outs (Fruit Gushers, Zangria, Peanut Butter) were read once, read-only, from his public
+  products and re-encoded as in D88 (only the picture inside). Cherry Popperz, White Runtz, Zkittlez and Watermelon
+  Zkittlez are no longer on the site and their files are removed.
+
 ### 0.92.0 — the website in Soft glass (D103)
 
 - The website's new look, the owner's pick (C) of three mockups made from his list of design references: black,
