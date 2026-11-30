@@ -14,6 +14,7 @@ describe('site config (D47, D60)', () => {
       RP_ID: 'greentracker.app',
       ORIGIN: 'https://app.greentracker.app',
       OLD_ORIGIN: 'https://green-tracker.green-tracker.workers.dev',
+      MOVED: '1', // the move's second step: the old address shows We've moved
     });
     expect(config.routes).toEqual([{ pattern: 'app.greentracker.app', custom_domain: true }]);
     expect(config.workers_dev).toBe(true);

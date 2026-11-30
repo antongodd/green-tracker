@@ -14,7 +14,7 @@
   ],
   "workers_dev": true,
   "preview_urls": false,
-  "vars": { "OLD_HOST": "green-tracker-site.green-tracker.workers.dev" },
+  "vars": { "OLD_HOST": "green-tracker-site.green-tracker.workers.dev", "MOVED": "1" },
   "env": {
     "dev": {
       "name": "green-tracker-site-dev",
