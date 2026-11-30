@@ -329,7 +329,7 @@
     each('.getapp', (el) => { el.hidden = true; });
     each('.wrong', (el) => { el.hidden = false; });
   }
-  const APP = 'https://green-tracker.green-tracker.workers.dev/';
+  const APP = 'https://app.greentracker.app/';
   each('.copylink', (btn) => btn.addEventListener('click', () => {
     const said = btn.parentElement.querySelector('.copied');
     const ok = () => { btn.textContent = `Copied. Now open ${android ? 'Chrome' : 'Safari'}`; said.textContent = ''; };

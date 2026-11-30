@@ -1,7 +1,7 @@
 # green-tracker
 Mobile-first web app for tracking and rating cannabis products — ratings, purchase history, photos and a personal leaderboard, with accounts and approval-based following. Built on Cloudflare Workers, D1 and R2.
 
-Live: https://green-tracker.green-tracker.workers.dev — on iPhone, open it in Safari and the app shows how to put it on the Home Screen (D96).
+Live: https://app.greentracker.app (D102; before it https://green-tracker.green-tracker.workers.dev) — on iPhone, open it in Safari and the app shows how to put it on the Home Screen (D96).
 
 `SPEC.md` is the living spec: what's built, every decision, and the changelog.
 
@@ -37,5 +37,5 @@ It needs the repository secret `CLOUDFLARE_API_TOKEN`. To deploy by hand: `CLOUD
 
 `site/` is the website for people who haven't got the app yet (D63): plain files in `site/public/`, deployed as
 their own Worker (`site/wrangler.jsonc`). CI deploys the preview from `dev` and the public site
-(https://green-tracker-site.green-tracker.workers.dev) from `main`. Its tests are `test/e2e/website.spec.ts`. See SPEC
+(https://greentracker.app) from `main`. Its tests are `test/e2e/website.spec.ts`. See SPEC
 §4 *Website*.

@@ -3,6 +3,7 @@ import { generateAuthenticationOptions, verifyAuthenticationResponse, type Authe
 import type { AppEnv } from '../env';
 import { randomId } from './crypto';
 import { fail, str } from './http';
+import { legacyRpID, passkeyHereSql, siteOf } from './site';
 
 export const RP_NAME = 'Green Tracker';
 const CHALLENGE_TTL = 5 * 60 * 1000;
@@ -70,9 +71,12 @@ export function parseTransports(json: string | null): AuthenticatorTransport[] |
  * without the old one). Step 1: the options for the device.
  */
 export async function ownPasskeyOptions(c: Context<AppEnv>, userId: string) {
-  const { results } = await c.env.DB.prepare('SELECT id, transports FROM passkeys WHERE user_id = ?1').bind(userId).all<{ id: string; transports: string | null }>();
+  const site = siteOf(c);
+  const { results } = await c.env.DB.prepare(`SELECT id, transports FROM passkeys p WHERE user_id = ?1 AND ${passkeyHereSql('p', 2, 3)}`)
+    .bind(userId, site.rpID, legacyRpID(c))
+    .all<{ id: string; transports: string | null }>();
   const options = await generateAuthenticationOptions({
-    rpID: c.env.RP_ID,
+    rpID: site.rpID,
     userVerification: 'required',
     allowCredentials: results.map((p) => ({ id: p.id, transports: parseTransports(p.transports) })),
   });
@@ -93,8 +97,8 @@ export async function checkOwnPasskey(c: Context<AppEnv>, body: Record<string, u
   const verification = await verifyAuthenticationResponse({
     response,
     expectedChallenge: challenge.challenge,
-    expectedOrigin: c.env.ORIGIN,
-    expectedRPID: c.env.RP_ID,
+    expectedOrigin: siteOf(c).origin,
+    expectedRPID: siteOf(c).rpID,
     credential: { id: passkey.id, publicKey: new Uint8Array(passkey.public_key), counter: passkey.counter, transports: parseTransports(passkey.transports) },
   }).catch(() => ({ verified: false as const, authenticationInfo: null }));
   if (!verification.verified || !verification.authenticationInfo) fail(400, 'passkey_failed', 'The passkey couldn’t be checked. Please try again.');

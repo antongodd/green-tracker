@@ -68,7 +68,7 @@ describe('getting the app onto a phone (D96)', () => {
     // The words that once led someone to add the website itself.
     const page = html.replace(/<figure class="video[\s\S]*?<\/figure>/, '').replace(/<!--[\s\S]*?-->/g, '');
     expect(page).not.toMatch(/View More|Tap Share|Add to Home Screen|Tap Add\b/);
-    expect(html.match(/<a class="btn go openapp" href="https:\/\/green-tracker\.green-tracker\.workers\.dev\/">/g)).toHaveLength(2);
+    expect(html.match(/<a class="btn go openapp" href="https:\/\/app\.greentracker\.app\/">/g)).toHaveLength(2);
     expect(html).toContain('Don’t add this page to your Home Screen. This is the website, not the app.');
     // Opened from a Home Screen icon it starts at /?homescreen, where it says it's the website.
     const manifest = JSON.parse(read('site/public/manifest.webmanifest'));

@@ -8,6 +8,7 @@ import { LIMITS, hit } from '../lib/rateLimit';
 import { emailKey } from '../../shared/domain/account';
 import { EMAIL_TAKEN, checkEmail, checkPassword, emailTaken } from './auth';
 import { FRESH_SIGNIN_MS, clearSessionCookie, requireUser } from '../lib/session';
+import { legacyRpID, passkeyHereSql, siteOf } from '../lib/site';
 import { RP_NAME, checkOwnPasskey, ownPasskeyOptions, parseTransports, passkeyName, saveChallenge, takeChallenge } from '../lib/webauthn';
 
 export const account = new Hono<AppEnv>();
@@ -19,10 +20,11 @@ interface PasskeyRow {
   last_used_at: number | null;
 }
 
-async function listPasskeys(db: D1Database, userId: string) {
-  const { results } = await db
-    .prepare('SELECT id, name, created_at, last_used_at FROM passkeys WHERE user_id = ?1 ORDER BY created_at')
-    .bind(userId)
+/** The passkeys that work on the address this request came to (D102: one made on the old address only works there). */
+async function listPasskeys(c: Context<AppEnv>, userId: string) {
+  const { results } = await c.env.DB
+    .prepare(`SELECT id, name, created_at, last_used_at FROM passkeys p WHERE user_id = ?1 AND ${passkeyHereSql('p', 2, 3)} ORDER BY created_at`)
+    .bind(userId, siteOf(c).rpID, legacyRpID(c))
     .all<PasskeyRow>();
   return results.map((p) => ({ id: p.id, name: p.name ?? 'Passkey', createdAt: p.created_at, lastUsedAt: p.last_used_at }));
 }
@@ -43,10 +45,11 @@ account.post('/passkeys/options', requireUser(), async (c) => {
     if (!password) fail(400, 'password_needed', 'Enter your password to add Face ID.');
     await confirmPassword(c, password);
   }
+  // Every passkey of the account is excluded, wherever it was made: a device never gets a second one for this account.
   const { results } = await c.env.DB.prepare('SELECT id, transports FROM passkeys WHERE user_id = ?1').bind(user.id).all<{ id: string; transports: string | null }>();
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
-    rpID: c.env.RP_ID,
+    rpID: siteOf(c).rpID,
     userName: user.username,
     userID: utf8(user.id),
     attestationType: 'none',
@@ -68,8 +71,8 @@ account.post('/passkeys/verify', requireUser(), async (c) => {
   const verification = await verifyRegistrationResponse({
     response: body.response as RegistrationResponseJSON,
     expectedChallenge: challenge.challenge,
-    expectedOrigin: c.env.ORIGIN,
-    expectedRPID: c.env.RP_ID,
+    expectedOrigin: siteOf(c).origin,
+    expectedRPID: siteOf(c).rpID,
   }).catch(() => ({ verified: false as const }));
   if (!verification.verified) fail(400, 'passkey_failed', 'The passkey couldn’t be checked. Please try again.');
   const { credential } = verification.registrationInfo;
@@ -77,21 +80,21 @@ account.post('/passkeys/verify', requireUser(), async (c) => {
   const now = Date.now();
   const db = c.env.DB;
   const inserted = await db
-    .prepare('INSERT INTO passkeys (id, user_id, public_key, counter, transports, name, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING')
-    .bind(credential.id, user.id, credential.publicKey, credential.counter, JSON.stringify(credential.transports ?? []), passkeyName(c.req.header('user-agent')), now)
+    .prepare('INSERT INTO passkeys (id, user_id, public_key, counter, transports, name, created_at, rp_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (id) DO NOTHING')
+    .bind(credential.id, user.id, credential.publicKey, credential.counter, JSON.stringify(credential.transports ?? []), passkeyName(c.req.header('user-agent')), now, siteOf(c).rpID)
     .run();
   if (inserted.meta.changes !== 1) fail(409, 'passkey_exists', 'That passkey is already registered.');
-  return c.json({ passkeys: await listPasskeys(db, user.id) });
+  return c.json({ passkeys: await listPasskeys(c, user.id) });
 });
 
-account.get('/passkeys', requireUser(), async (c) => c.json({ passkeys: await listPasskeys(c.env.DB, c.var.user!.id), passwordNeeded: passwordNeeded(c) }));
+account.get('/passkeys', requireUser(), async (c) => c.json({ passkeys: await listPasskeys(c, c.var.user!.id), passwordNeeded: passwordNeeded(c) }));
 
 // D80: passkeys are optional now (the email and password always sign you in), so any of them can go, the last too.
 account.delete('/passkeys/:id', requireUser(), async (c) => {
   const userId = c.var.user!.id;
   const res = await c.env.DB.prepare('DELETE FROM passkeys WHERE id = ?1 AND user_id = ?2').bind(c.req.param('id'), userId).run();
   if (res.meta.changes !== 1) fail(404, 'not_found', 'That passkey no longer exists.');
-  return c.json({ passkeys: await listPasskeys(c.env.DB, userId) });
+  return c.json({ passkeys: await listPasskeys(c, userId) });
 });
 
 // Email and password (D80) ---------------------------------------------------------
@@ -151,7 +154,9 @@ account.put('/email', requireUser(), async (c) => {
 /** D83: step 1 of a new password without the old one: a fresh Face ID check with one of your passkeys. */
 account.post('/password/options', requireUser(), async (c) => {
   const user = c.var.user!;
-  const has = await c.env.DB.prepare('SELECT 1 AS ok FROM passkeys WHERE user_id = ?1').bind(user.id).first();
+  const has = await c.env.DB.prepare(`SELECT 1 AS ok FROM passkeys p WHERE user_id = ?1 AND ${passkeyHereSql('p', 2, 3)}`)
+    .bind(user.id, siteOf(c).rpID, legacyRpID(c))
+    .first();
   if (!has) fail(400, 'no_passkey', 'You haven’t set up Face ID, so you’ll need your current password.');
   return c.json(await ownPasskeyOptions(c, user.id));
 });
@@ -175,7 +180,7 @@ account.put('/password', requireUser(), async (c) => {
     db.prepare('UPDATE users SET password_hash = ?1 WHERE id = ?2').bind(await hashPassword(password), user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash != ?2').bind(user.id, c.var.session!.tokenHash),
   ]);
-  return c.json({ ok: true, passkeys: await listPasskeys(db, user.id) });
+  return c.json({ ok: true, passkeys: await listPasskeys(c, user.id) });
 });
 
 account.post('/signout-everywhere', requireUser({ allowNeedsLogin: true }), async (c) => {

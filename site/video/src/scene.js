@@ -361,7 +361,7 @@ const GTX = (() => {
     const pill = (x, w) => { ctx.fillStyle = 'rgba(58,58,62,0.82)'; rr(ctx, x, by - 22, w, 44, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1; ctx.stroke(); };
     pill(SX + 12, 44); line(ctx, [[SX + 38, by - 8], [SX + 30, by], [SX + 38, by + 8]], '#fff', 2.4);
     pill(SX + 62, SW - 124);
-    const url = 'green-tracker.green-tracker.workers.dev', shown = fitText(ctx, t < 3.7 ? typed(url, 2.9, 3.6) : url, SW - 150, '400 14px "Inter"');
+    const url = 'app.greentracker.app', shown = fitText(ctx, t < 3.7 ? typed(url, 2.9, 3.6) : url, SW - 150, '400 14px "Inter"');
     T(ctx, shown, SX + SW / 2, by + 5, '400 14px "Inter"', '#f2f2f7', 'center');
     if (t > 2.9 && t < 3.7 && Math.sin(t * 14) > 0) { ctx.font = '400 14px "Inter"'; const w = ctx.measureText(shown).width; ctx.fillStyle = BLUE; ctx.fillRect(SX + SW / 2 + w / 2 + 2, by - 9, 2, 18); }
     const lb = ph(3.6, 4.1); if (lb > 0 && lb < 1) { ctx.fillStyle = BLUE; ctx.fillRect(SX + 72, by + 18, (SW - 144) * H.ease.out(lb), 2.5); }
@@ -397,7 +397,7 @@ const GTX = (() => {
       // header: the page's icon, name, address, Options, close
       ctx.fillStyle = '#ffffff'; rr(ctx, x0, c + 22, 58, 58, 14); ctx.fill(); appIcon(ctx, x0 + 11, c + 33, 36);
       T(ctx, 'Green Tracker', x0 + 72, c + 40, '600 16px "Inter"', '#fff');
-      T(ctx, fitText(ctx, 'green-tracker.green-tracker.workers.dev', SW - 150, '400 12px "Inter"'), x0 + 72, c + 58, '400 12px "Inter"', 'rgba(255,255,255,0.6)');
+      T(ctx, fitText(ctx, 'app.greentracker.app', SW - 150, '400 12px "Inter"'), x0 + 72, c + 58, '400 12px "Inter"', 'rgba(255,255,255,0.6)');
       ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; rr(ctx, x0 + 72, c + 66, 86, 24, 12); ctx.stroke(); T(ctx, 'Options ›', x0 + 115, c + 83, '400 12px "Inter"', '#fff', 'center');
       ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(SX + SW - 34, c + 40, 16, 0, 7); ctx.stroke(); line(ctx, [[SX + SW - 40, c + 34], [SX + SW - 28, c + 46]], '#fff', 2); line(ctx, [[SX + SW - 28, c + 34], [SX + SW - 40, c + 46]], '#fff', 2);
       const div = (y) => { ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x0, y, SW - 36, 1); };
@@ -474,7 +474,7 @@ const GTX = (() => {
       if (Math.sin(t * 6) > 0) { ctx.fillStyle = BLUE; ctx.fillRect(SX + 207, top + 99, 2, 20); }
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(SX + SW - 20, top + 108, 8, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(SX + 90, top + 128, SW - 90, 1);
-      T(ctx, fitText(ctx, 'https://green-tracker.green-tracker.workers.dev', SW - 104, '400 12px "Inter"'), SX + 90, top + 156, '400 12px "Inter"', 'rgba(255,255,255,0.45)');
+      T(ctx, fitText(ctx, 'https://app.greentracker.app', SW - 104, '400 12px "Inter"'), SX + 90, top + 156, '400 12px "Inter"', 'rgba(255,255,255,0.45)');
       ctx.fillStyle = '#2c2c2e'; ctx.fillRect(SX, top + 196, SW, 50);
       T(ctx, 'Open as Web App', SX + 16, top + 227, '400 17px "Inter"', '#fff');
       const tx = SX + SW - 66, ty = top + 206; ctx.fillStyle = '#34c759'; rr(ctx, tx, ty, 52, 30, 15); ctx.fill(); ctx.fillStyle = '#fff'; rr(ctx, tx + 20, ty + 3, 29, 24, 12); ctx.fill();

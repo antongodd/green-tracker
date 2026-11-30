@@ -422,5 +422,9 @@
  "softlight.spec.ts › with Reduce Motion › nothing leans or bounces, and the glow still shows": 2.5,
  "softlight.spec.ts › a tab bounces when tapped": 2.8,
  "softlight.spec.ts › with a mouse (a computer) › it lights what it moves over; a pointer that only jumps there leaves nothing": 4.1,
- "website.spec.ts › soft light with a mouse (D101) › a glow follows the mouse over a card, which leans towards it; a pointer that only jumps there lights nothing": 4.0
+ "website.spec.ts › soft light with a mouse (D101) › a glow follows the mouse over a card, which leans towards it; a pointer that only jumps there lights nothing": 4.0,
+ "moved.spec.ts › GT Dev shows it with ?moved, until Close the preview; the live site never does": 1.7,
+ "moved.spec.ts › in Safari on an iPhone, We’ve moved comes before the Home Screen steps, and fits with the password button in reach": 1.1,
+ "moved.spec.ts › signed in on the old address: We’ve moved, the address to copy, the steps, and Set a new password only as an option": 11.4,
+ "moved.spec.ts › signed out on the old address: Sign in with Face ID first, to set a new password": 1.6
 }
