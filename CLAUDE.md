@@ -8,7 +8,7 @@ file (and the recipes it touches) in the same pull request.
 
 - **Anton** owns the app and isn't a developer: explain things plainly, without jargon.
 - **Green Tracker**: Cloudflare Workers + D1 + R2, Hono server, Preact client, TypeScript.
-- **SPEC.md is the source of truth**: §4 implementation notes, the decisions table (D1–D102 so far), the changelog.
+- **SPEC.md is the source of truth**: §4 implementation notes, the decisions table (D1–D103 so far), the changelog.
   Read it (and the README) before your first change.
 
 ## The two sites (D47)
@@ -151,7 +151,7 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
   After going live, the move to Done is a notes-only pull request: it skips the tests, so merge it at once.
 - **Version:** bump `package.json` (then `npm install --package-lock-only`) when the app changes. Notes-only and
   tests-only changes keep the version.
-- **SPEC.md:** a changelog entry for every app change. A big change also gets a decision (next is D103) and its §4
+- **SPEC.md:** a changelog entry for every app change. A big change also gets a decision (next is D104) and its §4
   section; a small one only when it really decides something new.
 - **Tests:** add or update tests for what changed, mostly API and unit tests (fast, steady). A browser test is for
   what only a browser can show: a whole journey, a screen's layout, readability, accessibility. Grep **all** test
@@ -176,7 +176,7 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
 - Put `SIGNUP_LIMIT_PER_HOUR` in `wrangler.jsonc`.
 - Loosen the profile photo privacy rule (D23, `photoVisibleSql`).
 - Change Remove background (768px model, onnxruntime-web 1.17.3, the `gt-ai-<model>` cache).
-- Reopen any decision D1–D102.
+- Reopen any decision D1–D103.
 - Loosen how passwords are kept or checked (D80, D83, `server/lib/password.ts`): only a salted PBKDF2 hash, the same
   answer for a wrong password and an unknown email, the per-email, per-device and per-account limits (wrong tries only
   since D83); adding Face ID asks for the password unless just signed in; the email is never shown to anyone else.
@@ -310,6 +310,15 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
   `LOOK_KEYS`, `LOOK_BG` and `look.js` (`gems.test.ts` checks they agree); a new look or colour set needs **no
   migration** since D76 (the app checks them: `validateAppearance`; reading back, `loadAppearance` shows the default
   for one it doesn't know).
+- The website in Soft glass (D103): one green (`--green`), one still glow (`.lights`), nothing loops (a test expects
+  no looping animation, so a new one must be asked for). The top is `.hero .panel` (a picture of the app with a
+  VoiceOver name; its rows are `.lr`, the first `.lr.top`); the features are `.feats .feat` (three tiles); the film is
+  `#watch .film video`; the Looks are `#lookcard` (`.lk` dots, names hidden in `.lkn`, the glow `.lg.g1`): a tap tints
+  only that card, never the page. "holo" is still the class `site.js` gives a score of 8 or more, drawn green. The
+  CSP allows no `style="…"` in the HTML: colours go in classes. Only real strain names, types and scores from
+  Anton's account (never a made-up strain tag). `site/og.html` draws the share picture with the old styles
+  (`site/og-site.css`). The notes below about lights, the scroll story, the holo colours and the Looks row describe
+  the site before D103 where they differ.
 - Website polish (D85): things on the website arrive once (phone, rows, chips, blocks rising); call `arrived(page)` in
   `website.spec.ts` before axe or anything judging colours, or a half-faded chip reads as faint words. Only `drift1`,
   `drift2`, `holo` and `holo-text` may loop (a test lists them). The top bar holds Open app and Sign up in one spot,
@@ -482,7 +491,8 @@ file. The "Green Tracker to-do list" conversation answers Anton's questions abou
 - **Live:** 0.91.1 (2026-11-30): Our own address, greentracker.app (item 42, D102), both steps: the app at
   app.greentracker.app, the website at greentracker.app; the old app address shows We've moved, the old website address
   sends people on.
-- **Dev:** the same as live.
+- **Dev:** 0.92.0 (2026-11-30): the website in Soft glass (GT Ideas #43, D103), on the website preview, waiting for
+  Anton's "go live".
 
 ### The to-do list: GT Ideas
 

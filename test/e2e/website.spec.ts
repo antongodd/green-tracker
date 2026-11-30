@@ -82,15 +82,14 @@ test('no accessibility problems, at the top and after scrolling through', async 
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
 });
 
-// The words sit over drifting lights (axe can't judge text over moving colour): the lights are
-// paused at several moments and the worst pixel behind each piece of text is measured, all the
-// way down the page. The little picture of the app and of Safari are pictures, not words to read.
+// The words sit over a soft green glow and frosted panels (axe can't judge text over a gradient): the worst pixel
+// behind each piece of text is measured, all the way down the page. Since D103 the Leaderboard on the glass panel is
+// big enough to read, so its words are judged too.
 // The bar at the top is judged wherever it is (it floats over everything), but only the button it's
 // showing: Open app at the top, Sign up further down (D85).
-// Rate the stack (D86): only the top card's words (the ones under it are covered by it). The Looks' names run off
-// the side of the screen in their row: their own test judges the ones in sight.
-const WORDS = '.brand span, .btn, .eyebrow, h1, h1 em, h2, h3, .lede, .asks, .label, .feat p, .card:last-child .ctop span, .card:last-child .cnm b, .card:last-child .cnm small, .step b, .step p, .step .n, .usesafari, .usesafari b, .notthis, .video figcaption, .other, .promises p, .foot span, .foot-links a';
-test('every word is readable over the moving lights, all the way down', async ({ page }) => {
+// Rate the stack (D86): only the top card's words (the ones under it are covered by it).
+const WORDS = '.brand span, .btn, .eyebrow, h1, h2, h3, .lede, .asks, .panel-h b, .panel-h span, .panel .lr .nm b, .panel .lr .nm small, .panel .lr .rk, .panel .lr .sc, .feat > p:not(.stat):not(.mate), .feat .words > p, .kv dt, .kv dd, .stat b, .stat small, .mate span, .card:last-child .ctop span, .card:last-child .cnm b, .card:last-child .cnm small, .look-about, .look-about b, .step b, .step p, .step .n, .usesafari, .usesafari b, .notthis, .video figcaption, .other, .promises p, .foot span, .foot-links a';
+test('every word is readable over the glow and the glass, all the way down', async ({ page }) => {
   test.slow();
   await open(page);
   const height = await page.evaluate(() => document.body.scrollHeight);
@@ -160,14 +159,15 @@ test('the how-to video: its thumbnail shows, nothing downloads until it is playe
   expect(mp4.length).toBeLessThan(3_000_000);
 });
 
-// D98: the film of the app at the top, in place of the drawn phone. Like the how-to video: its poster shows, the
+// D98: the film of the app (D103: in its own part of the page, under "See it in 85 seconds."). Like the how-to video: its poster shows, the
 // film downloads only when someone plays it, it never plays by itself, and it comes from this site alone. Upright
 // like a phone on every screen; no words beside it; a name for VoiceOver (no speech in it, so no captions).
-test('the film at the top: its poster shows, nothing downloads until it is played, it never plays by itself, no caption', async ({ page }) => {
+test('the film: its poster shows, nothing downloads until it is played, it never plays by itself, no caption', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => asked.push(new URL(r.url()).pathname));
   const { elsewhere, problems } = await open(page);
-  const video = page.locator('.hero .film video');
+  const video = page.locator('#watch .film video');
+  await video.scrollIntoViewIfNeeded();
   await expect(video).toBeVisible();
   await page.waitForTimeout(1000);
   expect(await video.evaluate((v: HTMLVideoElement) => ({ controls: v.controls, inline: v.playsInline, preload: v.preload, autoplay: v.autoplay, muted: v.muted, loop: v.loop, paused: v.paused }))).toEqual({ controls: true, inline: true, preload: 'none', autoplay: false, muted: false, loop: false, paused: true });
@@ -176,18 +176,17 @@ test('the film at the top: its poster shows, nothing downloads until it is playe
   expect(asked).toContain('/media/film.jpg');
   expect(await page.evaluate(async () => { const i = new Image(); i.src = '/media/film.jpg'; await i.decode(); return [i.naturalWidth, i.naturalHeight]; })).toEqual([720, 1280]);
   expect(asked.filter((a) => a.endsWith('.mp4')), 'nothing downloads before play').toEqual([]);
-  // Upright, and inside the screen, on the smallest iPhone, an iPhone and a laptop (beside the words there).
+  // Upright, and inside the screen, on the smallest iPhone, an iPhone and a laptop.
   for (const [width, height] of [[320, 700], [390, 844], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });
     const box = (await video.boundingBox())!;
     expect(box.height / box.width, `${width}px wide`).toBeCloseTo(16 / 9, 1);
     expect(box.x, `${width}px wide`).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width, `${width}px wide`).toBeLessThanOrEqual(width);
-    if (width === 1280) expect(box.x).toBeGreaterThan((await page.locator('h1').boundingBox())!.x + 400);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   // No words with it: nothing in the figure but the film.
-  expect(await page.locator('.hero .film').evaluate((f) => [f.children.length, f.textContent!.trim()])).toEqual([1, '']);
+  expect(await page.locator('#watch .film').evaluate((f) => [f.children.length, f.textContent!.trim()])).toEqual([1, '']);
   // Played, it asks this site (and only this site) for the film.
   await video.evaluate((v: HTMLVideoElement) => { v.play().catch(() => {}); });
   await expect.poll(() => asked.filter((a) => a === '/media/film.mp4').length).toBeGreaterThan(0);
@@ -229,8 +228,8 @@ test('the words match today’s app: an email and password, posts for approved f
   await expect(page.getByRole('heading', { name: 'See your mates’ picks and posts' })).toBeVisible();
   expect(text).toContain('only friends you approve see it');
   expect(text).not.toMatch(/\bpeep\b/i);
-  // One time everywhere: 20 seconds, as the video itself says.
-  expect(text.match(/\b\d+ seconds?\b|\bminute\b/gi)).toEqual(['20 seconds', '20 seconds']);
+  // One time everywhere for getting it: 20 seconds, as the video itself says (85 seconds is the film's length).
+  expect(text.match(/\b\d+ seconds?\b|\bminute\b/gi)).toEqual(['85 seconds', '20 seconds', '20 seconds']);
   const vtt = readFileSync(join(DIR, 'media/home-screen.vtt'), 'utf8');
   expect(vtt.match(/\b\d+ seconds?\b|\bminute\b/gi)).toEqual(['20 seconds']);
   expect(vtt.trim().split('\n').slice(-2)[0]).toBe('Get it in 3 steps: open the app in Safari, Share → View More → Add to Home Screen, tap Add.');
@@ -238,9 +237,9 @@ test('the words match today’s app: an email and password, posts for approved f
   await expect(page.locator('#install .openapp')).toHaveAttribute('href', `${APP}/`);
   await expect(page.locator('#install .openapp')).toHaveText('Open the app in Safari');
   await expect(page.locator('#install .usesafari')).toHaveText('Use Safari. It only works in Safari, the blue compass on your iPhone.', { useInnerText: true });
-  // D98: the film at the top has no words beside it (the owner: a caption there "sounds like AI").
-  expect((await page.locator('.hero .film').innerText()).trim()).toBe('');
-  await expect(page.locator('.hero .film figcaption')).toHaveCount(0);
+  // D98: the film has no words beside it (the owner: a caption there "sounds like AI").
+  expect((await page.locator('#watch .film').innerText()).trim()).toBe('');
+  await expect(page.locator('.film figcaption')).toHaveCount(0);
 });
 
 test('the buttons at the top are big enough to tap (44 points), at the top and further down', async ({ page }) => {
@@ -260,13 +259,18 @@ test('the buttons at the top are big enough to tap (44 points), at the top and f
   }
 });
 
-test('on a laptop everything lines up with the hero, and the two steps sit side by side', async ({ page }) => {
+test('on a laptop it is one column down the middle: the top centred, everything under it on one left edge, the two steps side by side', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
   await noRise(page);
   const left = (sel: string) => page.locator(sel).first().evaluate((e) => Math.round(e.getBoundingClientRect().left));
-  const hero = await left('h1');
-  for (const sel of ['#what', '#try', '#get', '#private', '.feats', '.rate', '.promises', '.steps', '.other', '.final']) expect(await left(sel), sel).toBe(hero);
+  const edge = await left('#what');
+  for (const sel of ['#try', '#see', '#yours', '#get', '#private', '.feats', '.rate', '.lookcard', '.promises', '.steps', '.other', '.final']) expect(await left(sel), sel).toBe(edge);
+  // The words at the top and the glass panel sit in the middle of the screen.
+  for (const sel of ['h1', '.hero .ctas', '.panel']) {
+    const mid = await page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; });
+    expect(Math.abs(mid - 640), sel).toBeLessThanOrEqual(1);
+  }
   const steps = await page.locator('#install .getapp ol > li').evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().top)));
   expect(new Set(steps).size).toBe(1);
   // Each step's words start right under its title (no gap from stretching to the tallest step).
@@ -277,14 +281,14 @@ test('on a laptop everything lines up with the hero, and the two steps sit side 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1280);
 });
 
-// D85 (0.74.0): an Apple-style polish. Things arrive once and then hold still; only the lights (the weather)
-// and the holo colours a top score earns keep moving. Buttons answer the moment they're pressed.
-test('after it arrives, only the lights and the holo colours keep moving', async ({ page }) => {
+// D85 (0.74.0): an Apple-style polish. Things arrive once and then hold still. D103: nothing loops any more (the
+// drifting lights and the rainbow shimmer went). Buttons answer the moment they're pressed.
+test('after it arrives, nothing keeps moving', async ({ page }) => {
   await open(page);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.waitForTimeout(3500);
   const looping = await page.evaluate(() => [...new Set(document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).map((a) => (a as CSSAnimation).animationName))].sort());
-  expect(looping).toEqual(['drift1', 'drift2', 'holo', 'holo-text']);
+  expect(looping).toEqual([]);
   // Nothing else is still running once everything has arrived.
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity && a.playState === 'running').length)).toBe(0);
 });
@@ -344,15 +348,15 @@ test('Rate the stack: the buttons rate all five, and your top shelf builds itsel
   // One at a time: the next card is ready once the last has flown off.
   const rate = async (name: 'Fire' | 'Mids') => { const n = await cards.count(); await page.getByRole('button', { name, exact: true }).click(); await expect(cards).toHaveCount(n - 1); };
   await rate('Fire');
-  await expect(now).toHaveText('Cherry Popperz: 9.3. Fire.');
+  await expect(now).toHaveText('Monster Cookies: 9.3. Fire.');
   await rate('Mids');
   await expect(now).toHaveText('White Runtz: 3.1. Mids. Straight to the bottom.');
   for (const name of ['Fire', 'Mids', 'Fire'] as const) await rate(name);
   // Your top shelf: the three fires first, then the mids, in the app's colours.
-  await expect(now).toHaveText('Your top shelf: Cherry Popperz first, with 9.3.');
+  await expect(now).toHaveText('Your top shelf: Monster Cookies first, with 9.3.');
   const rows = page.locator('.board .lr');
   await expect(rows).toHaveCount(5);
-  expect(await rows.locator('.nm b').allTextContents()).toEqual(['Cherry Popperz', 'Zkittlez', 'Orange Diesel', 'White Runtz', 'Watermelon Zkittlez']);
+  expect(await rows.locator('.nm b').allTextContents()).toEqual(['Monster Cookies', 'Zkittlez', 'Orange Diesel', 'White Runtz', 'Watermelon Zkittlez']);
   await expect(rows.first()).toHaveClass('lr holo b3');
   // Below 8 the score glows amber to mint, like the app's heat (D30): 3.1 is amber.
   expect(await rows.last().locator('.sc').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(240, 169, 59)');
@@ -367,7 +371,7 @@ test('Rate the stack: the buttons rate all five, and your top shelf builds itsel
   for (let i = 0; i < 5; i++) await rate('Fire');
   await page.getByRole('button', { name: 'Rate them again' }).click();
   await expect(page.locator('#stack .card')).toHaveCount(5);
-  await expect(now).toHaveText('Rating 1 of 5: Cherry Popperz.');
+  await expect(now).toHaveText('Rating 1 of 5: Monster Cookies.');
 });
 
 test('Rate the stack: a card follows the finger, scores as it goes, springs back if let go early, and flies off when thrown', async ({ page }) => {
@@ -376,7 +380,7 @@ test('Rate the stack: a card follows the finger, scores as it goes, springs back
   const top = page.locator('#stack .card:last-child');
   const at = await centre(page, '#stack .card:last-child');
   const width = (await top.boundingBox())!.width;
-  // Held at 40% of the card's width to the right: 9.1, the holo of a 9 (b3), the Fire stamp showing.
+  // Held at 40% of the card's width to the right: 9.1, the green of a 9 (the classes holo b3), the Fire stamp showing.
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
   for (let i = 1; i <= 10; i++) { await page.mouse.move(at.x + (width * 0.4 * i) / 10, at.y); await page.waitForTimeout(16); }
@@ -393,94 +397,64 @@ test('Rate the stack: a card follows the finger, scores as it goes, springs back
   await expect(page.locator('#rate-now')).toHaveText('');
   // Thrown left: it flies off and is rated low, and the next card comes up.
   await drag(page, at, -width * 0.3, 6, 12);
-  await expect(page.locator('#rate-now')).toHaveText(/^Cherry Popperz: [1-4]\.\d\. Mids\. Straight to the bottom\.$/);
+  await expect(page.locator('#rate-now')).toHaveText(/^Monster Cookies: [1-4]\.\d\. Mids\. Straight to the bottom\.$/);
   await expect(page.locator('#stack .card')).toHaveCount(4);
   await expect(page.locator('#stack .card:last-child .cnm b')).toHaveText('White Runtz');
 });
 
-test('Make it yours: a Look tapped or swiped to changes the page’s lights and the little phone', async ({ page }) => {
+// D103: the Looks are a row of dots on a glass card. A tap shows that Look's name and a line about it, and the
+// card's soft glow slowly takes its colours; the page itself keeps its own.
+test('Eleven Looks: a dot tapped shows its name and tints the card’s glow, and the page keeps its colours', async ({ page }) => {
   await open(page);
   const row = page.locator('.looks');
   await row.scrollIntoViewIfNeeded();
   await expect(row.getByRole('button')).toHaveCount(11);
   await expect(row.getByRole('button', { name: 'Aurora Glass' })).toHaveAttribute('aria-pressed', 'true');
-  const light = () => page.locator('.l1').evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(await light()).toBe('rgb(88, 224, 140)');
-  // Tapped: Sakura's pink, slowly (no jump), and its words.
+  const glow = () => page.locator('.lg.g1').evaluate((e) => getComputedStyle(e).backgroundColor);
+  const before = await glow();
   await row.getByRole('button', { name: 'Sakura' }).click();
   await expect(row.getByRole('button', { name: 'Sakura' })).toHaveAttribute('aria-pressed', 'true');
   await expect(row.getByRole('button', { name: 'Aurora Glass' })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#look-about')).toHaveText('Sakura: dusk pink, a swaying branch, petals falling.');
-  expect(await light()).not.toBe('rgb(245, 140, 186)');
-  await expect.poll(light, { timeout: 4000 }).toBe('rgb(245, 140, 186)');
-  // Swiped along to the end: the last one, a light Look, shows on the little phone (light), the page stays dark.
-  await row.evaluate((r) => r.scrollTo({ left: r.scrollWidth, behavior: 'instant' }));
-  await expect(row.getByRole('button', { name: 'Daylight' })).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(() => page.locator('.pmini .scr').evaluate((e) => getComputedStyle(e).backgroundColor), { timeout: 4000 }).toBe('rgb(238, 243, 250)');
+  // Slowly (no jump), and only the card: the page's own glow and background stay as they were.
+  expect(await glow()).not.toBe('rgb(245, 140, 186)');
+  await expect.poll(glow, { timeout: 4000 }).toBe('rgb(245, 140, 186)');
+  expect(before).not.toBe('rgb(245, 140, 186)');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lt1').trim())).toBe('#46c47c');
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(3, 7, 10)');
-  expect((await new AxeBuilder({ page }).include('.looks').analyze()).violations.map((v) => v.id)).toEqual([]);
-  // The names in sight are readable, at the start of the row and at its end.
-  for (const left of [0, 1e5]) {
-    await open(page);
-    await noRise(page);
-    await page.locator('.looks').evaluate((r, left) => { r.scrollIntoView({ block: 'center', behavior: 'instant' }); r.scrollTo({ left, behavior: 'instant' }); }, left);
-    await page.waitForTimeout(300);
-    const width = page.viewportSize()!.width;
-    const names = (await textBoxes(page, '.lkn')).filter((b) => b.x >= 0 && b.x + b.w <= width && b.y >= 0 && b.y + b.h <= 844);
-    expect(names.length).toBeGreaterThanOrEqual(2);
-    expect(await contrastFailures(page, names, 2)).toEqual([]);
+  // Every dot is big enough to tap, and none spills off the card.
+  const card = (await page.locator('.lookcard').boundingBox())!;
+  for (const b of await row.getByRole('button').all()) {
+    const box = (await b.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(card.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
   }
+  expect((await new AxeBuilder({ page }).include('.lookcard').analyze()).violations.map((v) => v.id)).toEqual([]);
 });
 
-// Whatever Look is picked, every word stays readable over its lights: for each Look, the lights near the top of the
-// page and those further down (.l1–.l5), judged at three moments.
-test('every word is readable over the lights of every Look', async ({ page }) => {
-  test.setTimeout(420_000);
+// Whatever Look is picked, its name and line stay readable over the card's glow in that Look's colours.
+test('the words on the Looks card are readable over the glow of every Look', async ({ page }) => {
+  test.slow();
   const looks = await (await open(page), page.locator('.lk').evaluateAll((ls) => ls.map((l) => (l as HTMLElement).dataset.look!)));
+  expect(looks.length).toBe(11);
   const failures: string[] = [];
   for (const look of looks) {
-    for (const y of [0, 1500, 2400]) {
-      await open(page);
-      await noRise(page);
-      await page.locator(`.lk[data-look="${look}"]`).evaluate((b) => (b as HTMLElement).click());
-      // Wait for the lights to finish changing colour.
-      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
-      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y);
-      await page.waitForTimeout(600);
-      const nav = await page.locator('.nav').evaluate((n) => n.getBoundingClientRect().bottom);
-      const shown = await page.locator('body').evaluate((body, sel) => [...body.querySelectorAll(sel)].map((e) => getComputedStyle(e).visibility === 'visible'), WORDS);
-      const boxes = (await textBoxes(page, WORDS)).filter((b, i) => shown[i] && b.y >= (y ? nav : 0) && b.y + b.h <= 844 && b.w > 1 && b.x >= 0 && b.x + b.w <= 390);
-      failures.push(...(await contrastFailures(page, boxes, 3)).map((f) => `${look} at ${y}px: ${f}`));
-    }
+    // A fresh page for each Look: the words are measured once a page (measuring hides them).
+    await open(page);
+    await noRise(page);
+    await page.locator('.lookcard').evaluate((c) => c.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.locator(`.lk[data-look="${look}"]`).click();
+    await expect(page.locator('#lookcard')).toHaveAttribute('data-look', look);
+    // Wait for the glow to finish changing colour.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => {}))));
+    failures.push(...(await contrastFailures(page, await textBoxes(page, '.look-about, .look-about b'), 1)).map((f) => `${look}: ${f}`));
   }
   expect(failures).toEqual([]);
 });
 
-test('the scroll story: the phone stays beside the words and shows each feature as you reach it, and back again', async ({ page }) => {
-  await open(page);
-  await noRise(page);
-  const story = page.locator('.story');
-  const pin = page.locator('.story .pin');
-  const reach = async (n: number) => {
-    await page.locator(`.story .feat[data-screen="${n}"]`).evaluate((f) => { const r = f.getBoundingClientRect(); window.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' }); });
-    await expect(story).toHaveAttribute('data-on', String(n));
-    await expect(page.locator('.story .s').nth(n)).toHaveClass(/\bon\b/);
-  };
-  for (const n of [0, 1, 2, 3]) await reach(n);
-  // Held still while the words went by: it sits at the same place on the screen for the last two.
-  const at3 = await pin.evaluate((p) => Math.round(p.getBoundingClientRect().top));
-  await reach(2);
-  expect(await pin.evaluate((p) => Math.round(p.getBoundingClientRect().top))).toBe(at3);
-  await reach(0);
-  await expect(page.locator('.story .s.on')).toHaveCount(1);
-  // The words never pass behind the phone.
-  for (const f of await page.locator('.story .feat').all()) {
-    const [a, b] = await Promise.all([f.boundingBox(), pin.boundingBox()]);
-    expect(a!.x + a!.width).toBeLessThanOrEqual(b!.x);
-  }
-});
-
+// D103: the scroll story (the little phone held beside the words, D86) went: the features are three glass tiles.
 // D98: the phone you could pick up and turn (D86) went when the film took its place at the top.
 
 test('"Put it on my iPhone" slides up a sheet with the one button; Done, Escape or a flick down closes it', async ({ page }) => {
@@ -700,7 +674,7 @@ test('Anton’s photos: every one shows, small, with no hidden photo details', a
 test('the overhaul: the new order, the privacy promises, the new app on the phone, no emoji, a footer with ways on', async ({ page }) => {
   await open(page);
   // The order of the sections, top to bottom.
-  expect(await page.locator('main h2').allTextContents()).toEqual(['Rate the stack.', 'Your stash, sorted.', 'Eleven Looks. Pick yours.', 'Your stash is your business.', 'On your iPhone in 20 seconds.', 'Roll one up and sign up.']);
+  expect(await page.locator('main h2').allTextContents()).toEqual(['Your stash, sorted.', 'Rate the stack.', 'See it in 85 seconds.', 'Eleven Looks. Pick yours.', 'Your stash is your business.', 'On your iPhone in 20 seconds.', 'Roll one up and sign up.']);
   // Four promises, each true in the app (D45, D77, D80, D84): followers by approval, what they see, no ads, export or delete.
   const promises = page.locator('.promises li');
   await expect(promises.locator('h3')).toHaveText(['Only friends you approve', 'You choose what they see', 'No ads, no tracking', 'Yours to take or delete']);
@@ -708,16 +682,23 @@ test('the overhaul: the new order, the privacy promises, the new app on the phon
   await expect(promises.nth(3)).toContainText('backups keep a copy for up to 30 days');
   // Drawn icons, never emoji, anywhere on the page.
   expect(await page.locator('body').evaluate((b) => /\p{Extended_Pictographic}/u.test(b.textContent ?? ''))).toBe(false);
-  // Labels in sentence case, as in the app.
-  expect(await page.locator('.label').first().evaluate((l) => getComputedStyle(l).textTransform)).toBe('none');
   // The footer: back to the app, an account, and Anton.
   const foot = page.getByRole('navigation', { name: 'More' });
   await expect(foot.getByRole('link', { name: 'Open the app' })).toHaveAttribute('href', `${APP}/`);
   await expect(foot.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', `${APP}/signup`);
   await expect(foot.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', 'mailto:greentracker.help@gmail.com');
   for (const link of await foot.getByRole('link').all()) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  // On an iPhone the film (D98, in the drawn phone's place) starts showing on the very first screen.
-  expect(await page.locator('.hero .film video').evaluate((m) => m.getBoundingClientRect().top)).toBeLessThan(844 - 120);
+  // On an iPhone the Leaderboard on its glass panel (D103) starts showing on the very first screen, and it has a name for VoiceOver.
+  expect(await page.locator('.hero .panel').evaluate((m) => m.getBoundingClientRect().top)).toBeLessThan(844 - 120);
+  await expect(page.getByRole('img', { name: /^The Leaderboard in the app/ })).toBeVisible();
+  // D103: one green, no rainbow: the top score's badge is the page's green, and the main button is flat (no gradient).
+  expect(await page.locator('.panel .lr.top .sc').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(70, 196, 124)');
+  expect(await page.locator('.hero .btn.go').evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).backgroundImage])).toEqual(['rgb(70, 196, 124)', 'none']);
+  // Three tiles where the scroll story was, two side by side under the wide one.
+  const tiles = await page.locator('.feats .feat').evaluateAll((fs) => fs.map((f) => { const r = f.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+  expect(tiles.length).toBe(3);
+  expect(tiles[1]![1]).toBe(tiles[2]![1]);
+  expect(tiles[1]![0]).toBe(tiles[0]![0]);
   await arrived(page);
   expect((await new AxeBuilder({ page }).include('.promises').include('.foot').analyze()).violations.map((v) => v.id)).toEqual([]);
 });
