@@ -348,15 +348,15 @@ test('Rate the stack: the buttons rate all five, and your top shelf builds itsel
   // One at a time: the next card is ready once the last has flown off.
   const rate = async (name: 'Fire' | 'Mids') => { const n = await cards.count(); await page.getByRole('button', { name, exact: true }).click(); await expect(cards).toHaveCount(n - 1); };
   await rate('Fire');
-  await expect(now).toHaveText('Monster Cookies: 9.3. Fire.');
+  await expect(now).toHaveText('Fruit Gushers: 9.3. Fire.');
   await rate('Mids');
-  await expect(now).toHaveText('White Runtz: 3.1. Mids. Straight to the bottom.');
+  await expect(now).toHaveText('Monster Cookies: 3.1. Mids. Straight to the bottom.');
   for (const name of ['Fire', 'Mids', 'Fire'] as const) await rate(name);
   // Your top shelf: the three fires first, then the mids, in the app's colours.
-  await expect(now).toHaveText('Your top shelf: Monster Cookies first, with 9.3.');
+  await expect(now).toHaveText('Your top shelf: Fruit Gushers first, with 9.3.');
   const rows = page.locator('.board .lr');
   await expect(rows).toHaveCount(5);
-  expect(await rows.locator('.nm b').allTextContents()).toEqual(['Monster Cookies', 'Zkittlez', 'Orange Diesel', 'White Runtz', 'Watermelon Zkittlez']);
+  expect(await rows.locator('.nm b').allTextContents()).toEqual(['Fruit Gushers', 'Zangria', 'Orange Diesel', 'Monster Cookies', 'Peanut Butter']);
   await expect(rows.first()).toHaveClass('lr holo b3');
   // Below 8 the score glows amber to mint, like the app's heat (D30): 3.1 is amber.
   expect(await rows.last().locator('.sc').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(240, 169, 59)');
@@ -371,7 +371,7 @@ test('Rate the stack: the buttons rate all five, and your top shelf builds itsel
   for (let i = 0; i < 5; i++) await rate('Fire');
   await page.getByRole('button', { name: 'Rate them again' }).click();
   await expect(page.locator('#stack .card')).toHaveCount(5);
-  await expect(now).toHaveText('Rating 1 of 5: Monster Cookies.');
+  await expect(now).toHaveText('Rating 1 of 5: Fruit Gushers.');
 });
 
 test('Rate the stack: a card follows the finger, scores as it goes, springs back if let go early, and flies off when thrown', async ({ page }) => {
@@ -397,9 +397,9 @@ test('Rate the stack: a card follows the finger, scores as it goes, springs back
   await expect(page.locator('#rate-now')).toHaveText('');
   // Thrown left: it flies off and is rated low, and the next card comes up.
   await drag(page, at, -width * 0.3, 6, 12);
-  await expect(page.locator('#rate-now')).toHaveText(/^Monster Cookies: [1-4]\.\d\. Mids\. Straight to the bottom\.$/);
+  await expect(page.locator('#rate-now')).toHaveText(/^Fruit Gushers: [1-4]\.\d\. Mids\. Straight to the bottom\.$/);
   await expect(page.locator('#stack .card')).toHaveCount(4);
-  await expect(page.locator('#stack .card:last-child .cnm b')).toHaveText('White Runtz');
+  await expect(page.locator('#stack .card:last-child .cnm b')).toHaveText('Monster Cookies');
 });
 
 // D103: the Looks are a row of dots on a glass card. A tap shows that Look's name and a line about it, and the

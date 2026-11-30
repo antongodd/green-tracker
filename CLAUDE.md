@@ -491,8 +491,8 @@ file. The "Green Tracker to-do list" conversation answers Anton's questions abou
 - **Live:** 0.91.1 (2026-11-30): Our own address, greentracker.app (item 42, D102), both steps: the app at
   app.greentracker.app, the website at greentracker.app; the old app address shows We've moved, the old website address
   sends people on.
-- **Dev:** 0.92.0 (2026-11-30): the website in Soft glass (GT Ideas #43, D103), on the website preview, waiting for
-  Anton's "go live".
+- **Dev:** 0.92.1 (2026-11-30): the website in Soft glass (GT Ideas #43, D103), with Rate the stack's photos from
+  Anton's own list (0.92.1), on the website preview, waiting for Anton's "go live".
 
 ### The to-do list: GT Ideas
 
