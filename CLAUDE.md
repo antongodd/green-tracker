@@ -488,11 +488,9 @@ and the `ideas` recipe) and move each one along there: talking, building, on GT 
 item goes live, also add it to **Done** here with both dates. A new idea goes straight into GT Ideas, never into this
 file. The "Green Tracker to-do list" conversation answers Anton's questions about the list from GT Ideas.
 
-- **Live:** 0.91.1 (2026-11-30): Our own address, greentracker.app (item 42, D102), both steps: the app at
-  app.greentracker.app, the website at greentracker.app; the old app address shows We've moved, the old website address
-  sends people on.
-- **Dev:** 0.92.1 (2026-11-30): the website in Soft glass (GT Ideas #43, D103), with Rate the stack's photos from
-  Anton's own list (0.92.1), on the website preview, waiting for Anton's "go live".
+- **Live:** 0.92.1 (2026-11-30): the website in Soft glass (GT Ideas #43, D103), with Rate the stack's photos from
+  Anton's own list.
+- **Dev:** the same as live.
 
 ### The to-do list: GT Ideas
 
@@ -509,6 +507,7 @@ The page's source is `design/gt-ideas.html`.
 
 | Item | Version | Decision | On dev | Live |
 |---|---|---|---|---|
+| The website in Soft glass: a new look for the website from Anton's list of design references (his pick C of three mockups): black, white and one green, a soft glow at the top, frosted panels; the Leaderboard on a glass panel at the top, three tiles for the features (the scroll story went), the film in its own part, the Looks as a row of dots, the privacy promises on one panel with the same words; no drifting lights, rainbow shimmer or gradient buttons; Rate the stack's five photos from Anton's own list (Fruit Gushers on top, 0.92.1; Cherry Popperz gone, he didn't like it); the share picture keeps the old look for now (GT Ideas #43; the preview given to Anton before "go live"; the glass, glow and scrolling not yet confirmed on his iPhone) | 0.92.0, 0.92.1 | D103 | 2026-11-30 | 2026-11-30 |
 | Our own address, greentracker.app: the app at app.greentracker.app and the website at greentracker.app (www sent there), every link pointing there (the website, Invite a friend, the how-to video); the old addresses still work; Face ID made at the new address belongs to the whole domain, the old one keeps working on the old address and shows as off at the new one until turned on there; then (0.91.1, step 2) the old app address shows We've moved every time (Anton's pick A, a new password only offered) and the old website address sends people to greentracker.app (GT Ideas #42; bought by Anton through Cloudflare; tried by Anton on GT Dev and on live: the new address on his iPhone, added to his Home Screen and signed in, and the website opening the new app; the first live check failed only because GitHub's machines couldn't find the brand-new domain yet; We've moved seen by Anton on his iPhone; Face ID turned on at the new address not yet confirmed) | 0.91.0, 0.91.1 | D102 | 2026-11-30 | 2026-11-30 |
 | Soft light, touch and hover feedback everywhere: what you press glows softly in your Look's colour where your finger is and springs back with a little bounce; the big photos lean towards your finger (the Leaderboard's top three, a post's photos, a product's photo); a tab's icon bounces when tapped; with a mouse the glow follows the pointer, in the app and on the website; Reduce Motion keeps only the press and the glow (GT Ideas #40, Anton's pick B of four in the mockups; tried by Anton on GT Dev; smoothness on a real iPhone and the website with a real mouse not yet confirmed) | 0.90.0 | D101 | 2026-11-12 | 2026-11-12 |
 | Most tried and Most smoked on Strainz: two shelves where Most tried was, Most tried (products and Log entries, ×5) then Most smoked (grams bought and logged, 15.5g; Anton swapped them after trying it on GT Dev, 0.89.1); Log entries part of their strain (*From your Log* on its page, no score); a strain only in your Log opens a strain page; a strain's page shows Tried and Total smoked, Compare too; edibles no longer on Strainz anywhere, yours or a friend's (still on the Leaderboard and in the Log) (GT Ideas #35, Anton's pick A of the mockups; tried by Anton on GT Dev; VoiceOver not yet checked on his iPhone) | 0.89.0, 0.89.1 | D100 | 2026-11-12 | 2026-11-12 |
