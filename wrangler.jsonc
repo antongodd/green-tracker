@@ -26,7 +26,9 @@
   "vars": {
     "RP_ID": "greentracker.app",
     "ORIGIN": "https://app.greentracker.app",
-    "OLD_ORIGIN": "https://green-tracker.green-tracker.workers.dev"
+    "OLD_ORIGIN": "https://green-tracker.green-tracker.workers.dev",
+    // D102 step 2 (0.91.1, 2026-11-30): the old address shows We've moved.
+    "MOVED": "1"
   },
   "observability": { "enabled": true },
   // The dev site (D47): only the owner can open it (a Cloudflare Access email lock), with its

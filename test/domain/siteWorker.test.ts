@@ -38,5 +38,7 @@ describe('the website’s address (D102)', () => {
     expect(config.routes.map((r: { pattern: string }) => r.pattern)).toEqual(['greentracker.app', 'www.greentracker.app']);
     expect(config.env.dev.routes).toEqual([]);
     expect(config.env.dev.vars).toEqual({});
+    // The move's second step: the old address goes to greentracker.app.
+    expect(config.vars).toEqual({ OLD_HOST, MOVED: '1' });
   });
 });

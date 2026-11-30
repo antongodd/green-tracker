@@ -2183,6 +2183,20 @@ None.
 
 ## 6. Changelog
 
+### 0.91.1 — Our own address, step 2: the old address shows We've moved (D102)
+
+- The old app address (green-tracker.green-tracker.workers.dev) now shows **We've moved** every time it's opened:
+  the new address to copy, four steps, and an optional *Set a new password* (signed out: *Sign in with Face ID*
+  first). The old website address sends people to greentracker.app, keeping the page they asked for (`MOVED` "1" in
+  both configs; the owner: "do step 2 now please").
+- Tests: `siteConfig.test.ts` and `siteWorker.test.ts` check both configs have the second step on.
+
+### Notes — Our own address is live (step 1 of 2)
+- 0.91.0 (on dev 2026-11-30) went live on 2026-11-30 (release #252). The deploy and both app addresses passed; the
+  first two runs' last checks failed only because GitHub's machines couldn't yet find the brand-new domain, while the
+  owner could open both on his iPhone and laptop. Step 2 (the old app address shows We've moved) waits for the owner.
+  Notes only.
+
 ### 0.91.0 — Our own address: greentracker.app (D102)
 
 - The app is at **app.greentracker.app** and the website at **greentracker.app** (GT Ideas #42, the owner's pick A of
