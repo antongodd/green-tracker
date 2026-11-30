@@ -32,6 +32,8 @@ import { Person, SharedProfile, TheirBrandPage } from './screens/Person';
 import { Compare } from './screens/Compare';
 import { EmailSignIn, SignIn } from './screens/SignIn';
 import { currentInstall, Install, installSkipped, skipInstall } from './screens/Install';
+import { Moved, movedPreview } from './screens/Moved';
+import { APP_ORIGIN } from '../../shared/domain/address';
 import { passkeysSupported } from './passkey';
 import { PrivacyScreen } from './screens/Privacy';
 import { AppearanceScreen } from './screens/Appearance';
@@ -124,8 +126,14 @@ function App() {
     );
   }
 
+  // D102: the old address, once the move's second step is on, shows We've moved every time (GT Dev: with ?moved). Only
+  // the password screen opens from it, so someone can set a new password before they go.
+  const preview = !me.movedTo && movedPreview(me.site === 'dev');
+  const movedTo = me.movedTo ?? (preview ? APP_ORIGIN : null);
   let screen;
-  if (INSTALL.kind !== 'none' && !skipped) {
+  if (movedTo && !(signedIn && path === '/more/password')) {
+    screen = <Moved to={movedTo} preview={preview} />;
+  } else if (INSTALL.kind !== 'none' && !skipped) {
     // D96: before sign-up, and for anyone still using the app in a browser tab.
     screen = (
       <Install

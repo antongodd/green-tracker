@@ -9,8 +9,19 @@ const config = JSON.parse(jsonc.replace(/^\s*\/\/.*$/gm, '')) as any;
 const dev = config.env.dev;
 
 describe('site config (D47, D60)', () => {
-  it('live: no DEV label, no test-only settings', () => {
-    expect(config.vars).toEqual({ RP_ID: 'green-tracker.green-tracker.workers.dev', ORIGIN: 'https://green-tracker.green-tracker.workers.dev' });
+  it('live: no DEV label, no test-only settings; our own address, the old one still answering (D102)', () => {
+    expect(config.vars).toEqual({
+      RP_ID: 'greentracker.app',
+      ORIGIN: 'https://app.greentracker.app',
+      OLD_ORIGIN: 'https://green-tracker.green-tracker.workers.dev',
+    });
+    expect(config.routes).toEqual([{ pattern: 'app.greentracker.app', custom_domain: true }]);
+    expect(config.workers_dev).toBe(true);
+  });
+
+  it('dev keeps its own address and never claims the live domain (D102: routes are inherited otherwise)', () => {
+    expect(dev.routes).toEqual([]);
+    expect(dev.workers_dev).toBe(true);
   });
 
   it('dev: the DEV label, its own address', () => {

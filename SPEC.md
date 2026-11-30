@@ -173,6 +173,7 @@ Recorded 2026-09-23 in answer to the Phase-0 questions.
 | D99 | **A new product lands on the Leaderboard** (2026-11-11; GT Ideas #38; mockups https://claude.ai/artifact/43D8eBnBk1nxR7XsZ45kam). The owner: "we need animations when a new product is added. this makes adding something new special. sort of like a rocketship landing down (landing into the leaderboard) it should be different for each leaderboard rank with the 9.5 band being the most special". Of three ways (A a rocket landing on the board, B a calmer drop in, C the badge landing on the product's page) he picked **A**; one landing in each colour set's own colours ("ur suggestion"); also for a Log entry moved up ("yes"); Reduce Motion as shown ("all good"). **Changes where Save goes** for a new product (its page since the start). | **Save on a new product, or a Log entry moved up, opens the Leaderboard and the product lands in its place**: the rows below make room, it comes down from above on a flame, slows and touches down in a puff of dust. **More band by band, in the colour set's colours**: 8.0 a glint, 8.5 sparks, 9.0 a ring of light and a small shake, **9.5 the full show** (the other rows dim, a bigger flame, fireworks, a banner with its place and the band's name). Then a note, "<name> landed at #N · Open". A tap skips it; Reduce Motion: it fades in and glows, the 9.5 banner still shows. **Only when the board as you left it shows the product** (its Type and Rank by); otherwise its page opens as before. Editing a product's score never lands. No data, privacy or follower change. See §4 *A new product lands*. |
 | D100 | **Most smoked and Most tried on Strainz; Log entries part of Strainz; no edibles** (2026-11-12; GT Ideas #35; mockups https://claude.ai/artifact/9914F2e882Pjiqe26iZPKN). The owner: "in the most tried section, it ranks it by how many product entries there has been of that name, not by how many grams have actually been used", then "i want it to be two different sections. one is the ranked by amount smoked (pure amount of grams smoked) the next is the ranked by how many different products of this strain you have smoked". Names: **Most smoked** and **Most tried** (his picks). Edibles: "leave edibles out - they arent a strain - they shouldnt be in the strainz section at all" ("same rule everywhere", their Log entries too). Log entries: "also count them towards most version. log entries need to be in strainz"; a strain only in the Log opens a strain page ("yes"); a strain's page lists its Log entries ("yeah") and its total ("sure", option **A**: a line, not a tile). Friends never see the Log or grams ("ok"). Want to try unchanged ("yeah"). **Changes what followers see** (no edibles on a friend's Strainz tab or Friends who've tried it). | **Two shelves**: Most smoked (grams from every purchase and Log entry; a blank amount counts 0; only strains with a weight; shown as 15.5g) and Most tried (products plus Log entries, ×5). Order: Your favourites, Most tried, Most smoked, Want to try, Recently tried, Unranked (Most tried first since 0.89.1, the owner: "put most tried above, most smoked"). Each has a See all and a sort. **Log entries join their strain** (Most tried, Most smoked, Recently tried, Kinds, a strain's page under *From your Log*, no score so the average is unchanged); a strain only in your Log is Unranked and opens a strain page. A strain's page: the tiles Average, **Tried**, Best; a **Total smoked** line; Compare has Times tried (products and entries) and Total smoked. **Edibles are not on Strainz anywhere** (your shelves, See all, strain pages, Compare, a friend's Strainz tab, Friends who've tried it); they stay on the Leaderboard and in the Log. No data change: worked out from what's stored. The Log stays private (D94). See §4 *Most smoked*. |
 | D101 | **Soft light: touch and hover feedback everywhere** (2026-11-12; GT Ideas #40; mockups https://claude.ai/artifact/4XG5MfmQvch76ZKdXjhTQA). The owner thought of it working on another project; for "both" the app and the website, "just like everything", "apple like"; he liked all three ideas (more life to a touch in the app, hover on the website, hover in the app with a mouse) and picked **B** of Today, A Spring, B Soft light and C Lively ("b go ahead"). He left the other two questions to the recommendation: the same strength for the app and the website, and only the big photos lean. | **What a touch does** (`client/src/press.ts`, `shared/domain/touch.ts`): what you press still presses in (D87) and now springs back with a small overshoot when you let go; a soft glow in the Look's own colour sits where the finger is (`.touch-light`, faint enough that the readability tests pass with it at its brightest over a row's name, in a dark and the light Look); the big photos lean up to 4 degrees towards the finger (the Leaderboard's top three, a post's photos in a list, a product's own photo, whose picture tips inside its frame); a tab's icon bounces when tapped. Small things (icons, switches, the tabs, the +) get no glow. Row photos don't lean (they fly into the product's page as you let go). **With a mouse** (the website; the app on a computer): the glow follows the pointer once it has really moved over something (3 moves), cards and big photos lean 2 degrees towards it. **Reduce Motion**: the press and the glow stay; nothing leans, springs or bounces. Scrolling still never presses anything. No data change. See §4 *Soft light*. |
+| D102 | **Our own address: greentracker.app** (2026-11-30; GT Ideas #42; mockups https://claude.ai/artifact/KE3RQ5zVoSscpt4To9yriJ). The owner bought greentracker.app through Cloudflare (his own account, where the app already runs; auto-renew on) so the app has a proper address before his barber, the barber's friends and the other barbers there start using it. He first asked for a one-tap move signed in; he pointed out that a Home Screen icon always opens the address it was made with ("its just gonna stay on the old domain"), so that went: no website can change an icon. He picked **A** of the mockups (everything on one screen) and asked that setting a new password is "shown as an option and explain why. not as you have to do it". | **Addresses:** the website at `greentracker.app` (`www.` sent there), the app at `app.greentracker.app`; GT Dev and the website preview keep their workers.dev addresses (their Access locks). **Face ID:** passkeys made at the new address belong to `greentracker.app` (the whole domain), so a later move inside it keeps them. A passkey only works on the address it was made on, so the app counts and lists only the ones that work where it's opened (a new column, `passkeys.rp_id`, migration 0025; empty for every passkey from before): Settings shows Face ID off at the new address until it's turned on there. **The old address** still answers, with its own Face ID, while people move. **Two steps to live:** first the new addresses go live and every link (website, Invite a friend, the how-to video) points to them while the old address carries on as normal; once the owner has tried the new one on his iPhone, the second step (`MOVED` "1") makes the old app address show **We've moved** every time it's opened (the new address to copy, four steps: open Safari and paste, add it to the Home Screen as the app shows, sign in with email and password and turn Face ID back on, delete the old icon; then, only offered, *Set a new password*, or signed out *Sign in with Face ID* first) and sends the old website address to greentracker.app. Data, followers, privacy, Export and Restore don't change; nobody's data moves. Left for later: an email address on the domain (hello@greentracker.app forwarding to the owner's Gmail). See §4 *Our own address*. |
 
 ### Design approvals (Phase 1, 2026-09-23)
 
@@ -2156,11 +2157,49 @@ Mockups: `design/mockups.html` (https://claude.ai/artifact/33Y3cGCk8u6Kos1u1ht6H
   the story's `.feat` cards (which lean), the promises and the install steps, its glow in the colour of the Look picked
   in "Make it yours" (`--lt1`).
 
+
+- **Our own address (D102, 0.91.0).** `shared/domain/address.ts` names the addresses (`APP_ORIGIN`, `WEBSITE`,
+  `OLD_APP_ORIGIN`); `address.test.ts` checks the config, the website, Invite a friend and the video agree. One Worker
+  answers on two addresses: `wrangler.jsonc` gives the app its own (`routes`, a custom domain; `ORIGIN`
+  `https://app.greentracker.app`, `RP_ID` `greentracker.app`) and keeps the old one (`workers_dev`, `OLD_ORIGIN`).
+  `server/lib/site.ts` `siteOf(c)` says which a request came to (by its URL): the old address's origin and RP ID are
+  its own, everything else is the main one (the test servers too). The cross-site check, every Face ID call and every
+  passkey count or list use it; a new passkey stores the RP ID it was made for (`passkeys.rp_id`, migration 0025); one
+  with none was made before D102 and belongs to the old address where there is one (`legacyRpID`), else to the Worker
+  itself (the dev site never moved). `passkeyHereSql` is the "works here" test: any new query that counts or lists
+  passkeys uses it. Adding a passkey still excludes all the account's passkeys, wherever made. `MOVED` "1" (the second
+  step) makes `/api/auth/me` on the old address answer `movedTo` (the new origin), signed in or not; the app then shows
+  `Moved` (`client/src/screens/Moved.tsx`, on the Home Screen screen's pieces) in place of everything, before the Home
+  Screen steps, except `/more/password` when signed in. GT Dev shows it with `?moved` (kept for the tab, with *Close
+  the preview*). The website has its first code, `site/worker.js` (`run_worker_first`): `www.` to the domain (301) and,
+  with `MOVED`, its old address too (302, so it could be undone), keeping the path; everything else is its files.
+  Both configs' `env.dev` set `routes: []`, or the dev builds would inherit the live domain. Locally, wrangler rewrites
+  a request's address and Origin to the config's domain, so the browser tests' server passes `--local-upstream`. CI
+  checks both app addresses and greentracker.app serve the build (up to 5 minutes, for a first certificate).
+
 ## 5. Open questions for the owner
 
 None.
 
 ## 6. Changelog
+
+### 0.91.0 — Our own address: greentracker.app (D102)
+
+- The app is at **app.greentracker.app** and the website at **greentracker.app** (GT Ideas #42, the owner's pick A of
+  the mockups). Every link points there: the website's buttons, Invite a friend, the share picture and the how-to
+  video. The old addresses still work as before for now.
+- Face ID made at the new address belongs to the whole domain; Face ID from the old address keeps working there, and
+  Settings at the new address shows it off until it's turned on there (one new column, `passkeys.rp_id`, migration
+  0025; nothing stored changes).
+- Ready for the move's second step: the old app address will show **We've moved** (the address to copy, four steps,
+  and an optional *Set a new password*); GT Dev shows it with `?moved`. The old website address will send people to
+  greentracker.app.
+- Tests: `test/api/address.test.ts` (each address's own Face ID, the cross-site check, `movedTo`), `moved.spec.ts`
+  (the screen, signed in and out, in Safari on an iPhone, GT Dev's preview; joins the core set),
+  `test/domain/address.test.ts`, `test/domain/siteWorker.test.ts`.
+
+### Notes — Soft light is live
+- 0.90.0 (on dev 2026-11-12) went live on 2026-11-12 (release #249). Notes only.
 
 ### 0.90.0 — Soft light: touch and hover feedback everywhere (D101)
 

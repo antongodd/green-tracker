@@ -16,7 +16,7 @@ let children: ChildProcess[] = [];
 let dirs: string[] = [];
 
 /** One Worker on a fresh local D1/R2; `vars` override the config's. */
-async function start(vars: Record<string, string> = {}): Promise<{ base: string; persist: string }> {
+async function start(vars: Record<string, string> | ((port: number) => Record<string, string>) = {}, ip = '127.0.0.1'): Promise<{ base: string; persist: string; port: number }> {
   const persist = mkdtempSync(join(tmpdir(), 'gt-api-'));
   dirs.push(persist);
   execFileSync('npx', ['wrangler', 'd1', 'migrations', 'apply', 'green-tracker', '--local', '--persist-to', persist, '--config', config], {
@@ -25,8 +25,8 @@ async function start(vars: Record<string, string> = {}): Promise<{ base: string;
     stdio: 'pipe',
   });
   const port = 18_000 + Math.floor(Math.random() * 2000);
-  const varArgs = Object.entries(vars).flatMap(([k, v]) => ['--var', `${k}:${v}`]);
-  const child = spawn('npx', ['wrangler', 'dev', '--config', config, '--port', String(port), '--ip', '127.0.0.1', '--persist-to', persist, '--log-level', 'error', ...varArgs], {
+  const varArgs = Object.entries(typeof vars === 'function' ? vars(port) : vars).flatMap(([k, v]) => ['--var', `${k}:${v}`]);
+  const child = spawn('npx', ['wrangler', 'dev', '--config', config, '--port', String(port), '--ip', ip, '--persist-to', persist, '--log-level', 'error', ...varArgs], {
     cwd: root,
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -47,7 +47,7 @@ async function start(vars: Record<string, string> = {}): Promise<{ base: string;
     if (Date.now() > deadline) throw new Error(`wrangler dev did not start:\n${output}`);
     await new Promise((r) => setTimeout(r, 250));
   }
-  return { base, persist };
+  return { base, persist, port };
 }
 
 let fxServer: Server | undefined;
@@ -60,6 +60,10 @@ export async function setup(project: TestProject) {
   project.provide('apiBase', main.base);
   project.provide('persistDir', main.persist);
   project.provide('fxBase', fx.url);
+  // D102: a second Worker that has moved: 127.0.0.2 is its old address (We've moved on), 127.0.0.1 its new one. Both
+  // reach the same server, as the live site's two addresses reach one Worker.
+  const moved = await start((port) => ({ FX_URL: fx.url, TEST_HOOKS: '1', OLD_ORIGIN: `http://127.0.0.2:${port}`, MOVED: '1' }), '0.0.0.0');
+  project.provide('movedPort', moved.port);
 }
 
 export async function teardown() {
@@ -81,5 +85,7 @@ declare module 'vitest' {
     persistDir: string;
     /** D66: the stand-in rate service (GET /calls counts its rate requests). */
     fxBase: string;
+    /** D102: the moved Worker's port: http://127.0.0.2:<port> is its old address, http://127.0.0.1:<port> its new one. */
+    movedPort: number;
   }
 }

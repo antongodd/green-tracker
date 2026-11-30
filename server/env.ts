@@ -6,6 +6,13 @@ export interface Env {
   RP_ID: string;
   /** The exact origin the app is served from, e.g. https://green-tracker.green-tracker.workers.dev */
   ORIGIN: string;
+  /**
+   * D102: the address the app had before (https://green-tracker.green-tracker.workers.dev on live), still served while
+   * people move: its passkeys keep working there (server/lib/site.ts). Unset on the dev site.
+   */
+  OLD_ORIGIN?: string;
+  /** D102: "1" once the old address shows We've moved (the second step of the move). */
+  MOVED?: string;
   /** "dev" on the dev site (D47): the app shows its DEV label. Unset on the live site. */
   SITE?: string;
   /** Test servers only: raises the sign-up limit. Never set in production (default 10 an hour). */

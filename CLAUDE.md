@@ -8,21 +8,21 @@ file (and the recipes it touches) in the same pull request.
 
 - **Anton** owns the app and isn't a developer: explain things plainly, without jargon.
 - **Green Tracker**: Cloudflare Workers + D1 + R2, Hono server, Preact client, TypeScript.
-- **SPEC.md is the source of truth**: §4 implementation notes, the decisions table (D1–D101 so far), the changelog.
+- **SPEC.md is the source of truth**: §4 implementation notes, the decisions table (D1–D102 so far), the changelog.
   Read it (and the README) before your first change.
 
 ## The two sites (D47)
 
 | | Live | Dev |
 |---|---|---|
-| Address | https://green-tracker.green-tracker.workers.dev | https://green-tracker-dev.green-tracker.workers.dev |
+| Address | https://app.greentracker.app (D102; the old https://green-tracker.green-tracker.workers.dev still answers while people move) | https://green-tracker-dev.green-tracker.workers.dev |
 | Built from | `main` | `dev` |
 | Who can open it | everyone | only Anton (Cloudflare Access, policy "Cloudflare account": he signs in with his Cloudflare login) |
 | Data | the real data | its own D1 `green-tracker-dev` and R2 `green-tracker-dev-photos`; never live data |
 | Looks | normal | orange **DEV** label after the title; "GT Dev" on the Home Screen |
 
-**The website (D63)** is separate from the app: plain files in `site/`, its own Worker. Public at
-https://green-tracker-site.green-tracker.workers.dev (from `main`); a preview at
+**The website (D63)** is separate from the app: plain files in `site/`, its own Worker (since D102 a few lines of code too, `site/worker.js`, for its addresses). Public at
+https://greentracker.app (from `main`; D102, before it https://green-tracker-site.green-tracker.workers.dev); a preview at
 https://green-tracker-site-dev.green-tracker.workers.dev (from `dev`, locked like the dev site: on the Worker's **Access**
 tab the lock must cover **Production**, not "Previews only", which leaves the address open). It loads nothing from
 anywhere else (no tracking). Since D88 it shows Anton's own cut-out photos, strain names and scores (from his
@@ -151,7 +151,7 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
   After going live, the move to Done is a notes-only pull request: it skips the tests, so merge it at once.
 - **Version:** bump `package.json` (then `npm install --package-lock-only`) when the app changes. Notes-only and
   tests-only changes keep the version.
-- **SPEC.md:** a changelog entry for every app change. A big change also gets a decision (next is D102) and its §4
+- **SPEC.md:** a changelog entry for every app change. A big change also gets a decision (next is D103) and its §4
   section; a small one only when it really decides something new.
 - **Tests:** add or update tests for what changed, mostly API and unit tests (fast, steady). A browser test is for
   what only a browser can show: a whole journey, a screen's layout, readability, accessibility. Grep **all** test
@@ -176,7 +176,7 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
 - Put `SIGNUP_LIMIT_PER_HOUR` in `wrangler.jsonc`.
 - Loosen the profile photo privacy rule (D23, `photoVisibleSql`).
 - Change Remove background (768px model, onnxruntime-web 1.17.3, the `gt-ai-<model>` cache).
-- Reopen any decision D1–D101.
+- Reopen any decision D1–D102.
 - Loosen how passwords are kept or checked (D80, D83, `server/lib/password.ts`): only a salted PBKDF2 hash, the same
   answer for a wrong password and an unknown email, the per-email, per-device and per-account limits (wrong tries only
   since D83); adding Face ID asks for the password unless just signed in; the email is never shown to anyone else.
@@ -454,6 +454,16 @@ editors asking before discarding (`keepediting`), getting it onto the Home Scree
   uses `test.use({ hasTouch: false })` and moves with `steps` (a single jump lights nothing, `HOVER_MOVES`). A new
   pressable styled by `:last-child` would jump while pressed: avoid it, or add it to `NO_LIGHT`. Readability under
   the glow is judged at its brightest (`softlight.spec.ts`); a brighter glow must pass it.
+- Our own address (D102): one Worker answers on `app.greentracker.app` and the old workers.dev address (`OLD_ORIGIN`);
+  `siteOf(c)` (`server/lib/site.ts`) says which, by the request's URL. A passkey works only where it was made: any new
+  query that counts or lists passkeys uses `passkeyHereSql` (`passkeys.rp_id`; empty = from before D102). The API
+  tests' second server has moved (`MOVED` "1"): `http://127.0.0.2:<movedPort>` is its old address, `127.0.0.1` its
+  new one (`test/api/address.test.ts`; `new Browser(ip, base, origin)` sends that address's Origin). The browser tests
+  see We've moved by adding `movedTo` to `/api/auth/me` (`page.route`, `moved.spec.ts`); GT Dev with `?moved`. Locally,
+  wrangler rewrites every request's address and Origin to a config's custom domain: the browser tests' server passes
+  `--local-upstream` (`test/e2e/server.mjs`), and a config with `routes` needs `routes: []` under `env.dev` or the
+  dev build claims the live domain (`siteConfig.test.ts`, `siteWorker.test.ts`). Addresses live in
+  `shared/domain/address.ts`; `address.test.ts` keeps the config, website, Invite a friend and video in step.
 - Late loads (D55): a new way to change a product on the client calls `changing(id)` (`client/src/products.ts`) as it
   starts, so an older `fetchProduct` can't put the old version back. Test it like `staleload.spec.ts`: hold the GET
   with `route.fetch()`, make the change, then release it.
@@ -465,8 +475,8 @@ and the `ideas` recipe) and move each one along there: talking, building, on GT 
 item goes live, also add it to **Done** here with both dates. A new idea goes straight into GT Ideas, never into this
 file. The "Green Tracker to-do list" conversation answers Anton's questions about the list from GT Ideas.
 
-- **Live:** 0.89.1 (2026-11-12): Most tried and Most smoked on Strainz (item 35, D100).
-- **Dev:** 0.90.0, Soft light: touch and hover feedback everywhere (item 40, D101), waiting for Anton's "go live".
+- **Live:** 0.90.0 (2026-11-12): Soft light, touch and hover feedback everywhere (item 40, D101).
+- **Dev:** 0.91.0, Our own address: greentracker.app (item 42, D102), waiting for Anton's "go live" (step 1 of 2).
 
 ### The to-do list: GT Ideas
 
@@ -483,6 +493,7 @@ The page's source is `design/gt-ideas.html`.
 
 | Item | Version | Decision | On dev | Live |
 |---|---|---|---|---|
+| Soft light, touch and hover feedback everywhere: what you press glows softly in your Look's colour where your finger is and springs back with a little bounce; the big photos lean towards your finger (the Leaderboard's top three, a post's photos, a product's photo); a tab's icon bounces when tapped; with a mouse the glow follows the pointer, in the app and on the website; Reduce Motion keeps only the press and the glow (GT Ideas #40, Anton's pick B of four in the mockups; tried by Anton on GT Dev; smoothness on a real iPhone and the website with a real mouse not yet confirmed) | 0.90.0 | D101 | 2026-11-12 | 2026-11-12 |
 | Most tried and Most smoked on Strainz: two shelves where Most tried was, Most tried (products and Log entries, ×5) then Most smoked (grams bought and logged, 15.5g; Anton swapped them after trying it on GT Dev, 0.89.1); Log entries part of their strain (*From your Log* on its page, no score); a strain only in your Log opens a strain page; a strain's page shows Tried and Total smoked, Compare too; edibles no longer on Strainz anywhere, yours or a friend's (still on the Leaderboard and in the Log) (GT Ideas #35, Anton's pick A of the mockups; tried by Anton on GT Dev; VoiceOver not yet checked on his iPhone) | 0.89.0, 0.89.1 | D100 | 2026-11-12 | 2026-11-12 |
 | A new product lands on the Leaderboard: Save on a new product (or a Log entry moved up) opens the Leaderboard and it comes down on two flames into its place, the rows making room; more band by band in your colour set's colours (a glint, sparks, a ring and a shake), the full show at 9.5 (the other rows dim, fireworks, a banner with its place); a note "<name> landed at #N · Open"; a tap skips it; Reduce Motion fades it in; another Type on the board opens the page as before (GT Ideas #38, Anton's pick A of three mockups; tried by Anton on GT Dev; smoothness, the flames in Safari and VoiceOver not yet confirmed on his iPhone) | 0.88.0 | D99 | 2026-11-11 | 2026-11-12 |
 | The 🔥 next to its number: on a post its count sits as close to the 🔥 as the comments' number to its icon (it was 26px away), both still 44-point buttons; tapping the number shows who gave a fire, as before; and CI installs the browser alone when Ubuntu's servers can't be reached (GT Ideas #36, Anton's screenshot) (not yet seen on Anton's iPhone) | 0.87.1 | | 2026-11-11 | 2026-11-11 |

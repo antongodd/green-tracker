@@ -2,8 +2,10 @@
 // website's address (Anton's pick; the one link from the app to the website, narrowing D63's "no link").
 // Only shares when tapped; following still needs your approval. Nothing is stored or sent by the app.
 
-/** The public website (D63), never the locked preview: a friend must be able to open it. */
-export const WEBSITE = 'https://green-tracker-site.green-tracker.workers.dev';
+import { WEBSITE } from '../../shared/domain/address';
+
+/** The public website (D63; greentracker.app since D102), never the locked preview: a friend must be able to open it. */
+export { WEBSITE };
 
 export const inviteText = (username: string) => `Follow me on Green Tracker: @${username}`;
 
